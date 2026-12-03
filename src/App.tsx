@@ -759,34 +759,36 @@ export default function App() {
         isEditingLocked={isEditingLocked || performanceMode}
       />
 
-      {/* 3. 24 SOUND PADS MATRIX (6 COLUMNS X 4 ROWS) */}
-      <main className="flex-1 w-full overflow-hidden flex flex-col min-h-0 bg-[#090c12]">
-        <PadGrid
-          pads={currentBank.pads}
-          bankId={currentBank.id}
-          activeStatuses={activeStatuses}
-          onTriggerPad={handleTriggerPad}
-          onStopPad={handleStopPad}
-          onOpenSettings={(pad) => setSelectedPadForSettings(pad)}
-          onRenamePad={(pad) => setPadToRename(pad)}
-          onLoadAudioFile={handleLoadAudioFile}
-          onContextMenuAction={(pad, pos) => setContextMenuState({ pad, position: pos })}
-          isEditingLocked={isEditingLocked}
-          performanceMode={performanceMode}
-        />
-      </main>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden xl:flex-row">
+        {/* 3. 24 SOUND PADS MATRIX (6 COLUMNS X 4 ROWS) */}
+        <main className="flex-1 w-full overflow-hidden flex flex-col min-h-0 bg-[#090c12]">
+          <PadGrid
+            pads={currentBank.pads}
+            bankId={currentBank.id}
+            activeStatuses={activeStatuses}
+            onTriggerPad={handleTriggerPad}
+            onStopPad={handleStopPad}
+            onOpenSettings={(pad) => setSelectedPadForSettings(pad)}
+            onRenamePad={(pad) => setPadToRename(pad)}
+            onLoadAudioFile={handleLoadAudioFile}
+            onContextMenuAction={(pad, pos) => setContextMenuState({ pad, position: pos })}
+            isEditingLocked={isEditingLocked}
+            performanceMode={performanceMode}
+          />
+        </main>
 
-      <CueSequenceBar
-        banks={currentShow.banks}
-        cues={currentShow.cues ?? []}
-        notes={currentShow.notes ?? ''}
-        currentCueIndex={currentCueIndex}
-        isEditingLocked={isEditingLocked || performanceMode}
-        onChange={handleCueSequenceChange}
-        onNotesChange={(notes) => updateCurrentShow((show) => ({ ...show, notes }))}
-        onPlayCue={handlePlayCue}
-        onSelectCue={setCurrentCueIndex}
-      />
+        <CueSequenceBar
+          banks={currentShow.banks}
+          cues={currentShow.cues ?? []}
+          notes={currentShow.notes ?? ''}
+          currentCueIndex={currentCueIndex}
+          isEditingLocked={isEditingLocked || performanceMode}
+          onChange={handleCueSequenceChange}
+          onNotesChange={(notes) => updateCurrentShow((show) => ({ ...show, notes }))}
+          onPlayCue={handlePlayCue}
+          onSelectCue={setCurrentCueIndex}
+        />
+      </div>
 
       {/* HIDDEN FILE INPUT FOR CONTEXT MENU CAMBIAR AUDIO */}
       <input
