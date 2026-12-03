@@ -779,9 +779,11 @@ export default function App() {
       <CueSequenceBar
         banks={currentShow.banks}
         cues={currentShow.cues ?? []}
+        notes={currentShow.notes ?? ''}
         currentCueIndex={currentCueIndex}
         isEditingLocked={isEditingLocked || performanceMode}
         onChange={handleCueSequenceChange}
+        onNotesChange={(notes) => updateCurrentShow((show) => ({ ...show, notes }))}
         onPlayCue={handlePlayCue}
         onSelectCue={setCurrentCueIndex}
       />
