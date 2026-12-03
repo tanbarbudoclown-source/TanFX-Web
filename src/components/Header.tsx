@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music } from 'lucide-react';
+import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music, Headphones } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
@@ -16,6 +16,7 @@ interface HeaderProps {
   onOpenShows: () => void;
   onOpenAbout: () => void;
   onToggleBgmBar: () => void;
+  onSelectOutputDevice: () => void;
   isBgmPlaying: boolean;
   activeSoundsCount: number;
 }
@@ -34,6 +35,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenShows,
   onOpenAbout,
   onToggleBgmBar,
+  onSelectOutputDevice,
   isBgmPlaying,
   activeSoundsCount,
 }) => {
@@ -119,6 +121,18 @@ export const Header: React.FC<HeaderProps> = ({
             />
           </div>
         </div>
+
+        {/* Output routing: available only in browsers that expose audio output selection. */}
+        <button
+          id="btn-select-audio-output"
+          onClick={onSelectOutputDevice}
+          className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-500/70 hover:bg-slate-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+          title="Elegir una salida de audio (si el navegador lo permite)"
+          aria-label="Elegir salida de audio"
+        >
+          <Headphones className="h-4 w-4 text-cyan-400" />
+          <span className="hidden sm:inline">SALIDA</span>
+        </button>
 
         {/* BGM Toggle button */}
         <button

@@ -455,6 +455,23 @@ export default function App() {
   const handleBgmStop = () => audioEngine.stopBgm();
   const handleBgmFade = (dur: number) => audioEngine.fadeBgm(dur);
 
+  const handleSelectOutputDevice = async () => {
+    try {
+      const selected = await audioEngine.selectOutputDevice();
+      if (!selected) {
+        const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent);
+        const routeHelp = isAppleMobile
+          ? 'En iPhone, selecciona Bluetooth o AirPlay desde el Centro de Control.'
+          : 'Selecciona la salida desde los controles de audio de Android o del computador.';
+        alert(`Este navegador no permite elegir la salida desde TAN FX. ${routeHelp} La app puede usar una salida a la vez.`);
+      }
+    } catch (err) {
+      console.error('Could not select audio output:', err);
+      alert('No se pudo cambiar la salida. Revisa los dispositivos conectados y selecciónala desde el sistema.');
+    }
+  };
+
+
   const handleBgmVolumeChange = (volume: number) => {
     audioEngine.setBgmVolume(volume);
     updateCurrentShow((show) => ({
@@ -672,6 +689,7 @@ export default function App() {
         onOpenShows={() => setIsShowsModalOpen(true)}
         onOpenAbout={() => setIsAboutModalOpen(true)}
         onToggleBgmBar={() => setIsBgmBarOpen((prev) => !prev)}
+        onSelectOutputDevice={handleSelectOutputDevice}
         isBgmPlaying={bgmStatus.isPlaying}
         activeSoundsCount={activeStatuses.size}
       />
