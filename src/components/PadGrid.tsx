@@ -71,7 +71,7 @@ export const PadGrid: React.FC<PadGridProps> = ({
       {/* 6 columns x 4 rows matrix */}
       <div
         id="sound-pads-matrix"
-        className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 grid-rows-8 sm:grid-rows-6 md:grid-rows-4 gap-2 sm:gap-2.5 w-full h-full min-h-0"
+        className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 grid-rows-8 sm:grid-rows-6 md:grid-rows-4 gap-1.5 sm:gap-2.5 w-full h-full min-h-0"
       >
         {pads.map((pad, idx) => (
           <SoundPadButton
