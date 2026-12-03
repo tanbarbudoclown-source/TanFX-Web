@@ -67,7 +67,7 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
 
   return (
     <>
-      <section aria-label="Guion de sonidos" className="shrink-0 border-y border-cyan-900/60 bg-[#101827] px-3 py-2.5 sm:px-4">
+      <section aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-3 py-2.5 sm:px-4 xl:max-h-none xl:w-[360px] xl:border-y-0 xl:border-l xl:py-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2">
             <ListMusic className="h-4 w-4 shrink-0 text-cyan-300" />
@@ -97,12 +97,11 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
               EDITAR LISTA
             </button>
             <button type="button" aria-expanded={isNotesOpen} onClick={() => setIsNotesOpen((open) => !open)} className="col-span-1 flex min-h-11 items-center justify-center gap-1 rounded-lg border border-violet-800 px-2 text-xs font-bold text-violet-200 hover:bg-violet-950/50 sm:col-span-1 sm:min-h-10">
-              <FileText className="h-4 w-4" /><span>NOTAS</span>
+              <FileText className="h-4 w-4" /><span>{isNotesOpen ? 'OCULTAR' : 'NOTAS'}</span>
             </button>
           </div>
         </div>
-        {isNotesOpen && (
-          <div className="mt-2 rounded-xl border border-violet-900/70 bg-[#0b1220] p-3">
+        <div className={`${isNotesOpen ? 'block' : 'hidden xl:block'} mt-2 rounded-xl border border-violet-900/70 bg-[#0b1220] p-3`}>
             <label htmlFor="show-notes" className="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-wide text-violet-200">
               <FileText className="h-4 w-4" /> Notas y guion de música
             </label>
@@ -117,8 +116,7 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
               className="w-full resize-y rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
             />
             <p className="mt-2 text-[11px] text-slate-500">{isEditingLocked ? 'Desbloquea la edición para cambiar estas notas.' : 'Se guardan automáticamente con este show y quedan disponibles sin conexión.'}</p>
-          </div>
-        )}
+        </div>
       </section>
 
       {isEditorOpen && (
