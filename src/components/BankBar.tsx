@@ -48,7 +48,7 @@ export const BankBar: React.FC<BankBarProps> = ({
   return (
     <div
       id="bank-bar"
-      className="bg-[#0b0f17] border-b border-slate-800/80 px-3 py-1.5 flex items-center justify-between gap-2 overflow-x-auto select-none"
+      className="bg-[#0b0f17] border-b border-slate-800/80 px-2 py-1 flex items-center justify-between gap-2 overflow-x-auto sm:px-3 sm:py-1.5 select-none"
     >
       {/* BANK BUTTONS ROW */}
       <div className="flex items-center gap-1.5 flex-nowrap min-w-max">
@@ -98,7 +98,7 @@ export const BankBar: React.FC<BankBarProps> = ({
                         setMenuBankId(menuBankId === bank.id ? null : bank.id);
                       }
                     }}
-                    className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded-t-lg font-bold text-xs tracking-wider transition uppercase ${
+                    className={`relative flex items-center gap-1.5 px-2.5 py-1 min-h-11 rounded-t-lg sm:gap-2 sm:px-3.5 sm:py-1.5 font-bold text-xs tracking-wider transition uppercase ${
                       isActive
                         ? 'bg-slate-800 text-cyan-300 border-t-2 border-x border-cyan-400 shadow-[0_-2px_10px_rgba(6,182,212,0.2)]'
                         : 'bg-slate-900/60 hover:bg-slate-800/60 text-slate-400 hover:text-slate-200 border border-transparent'
