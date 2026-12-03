@@ -1,5 +1,13 @@
 import React from 'react';
-import { X, Sparkles, Keyboard, ShieldCheck, Heart, Radio } from 'lucide-react';
+import { X, Sparkles, Keyboard, ShieldCheck, Heart } from 'lucide-react';
+
+const socialLinks = [
+  { name: 'TikTok', url: 'https://www.tiktok.com/@payasotanbarbudo' },
+  { name: 'YouTube', url: 'https://www.youtube.com/@payasotanbarbudo' },
+  { name: 'Instagram', url: 'https://www.instagram.com/payasotanbarbudo' },
+  { name: 'Facebook', url: 'https://www.facebook.com/share/1CyiA78nQJ/' },
+  { name: 'Canal de WhatsApp', url: 'https://whatsapp.com/channel/0029VadZPwbC6ZveKodyvh41' },
+];
 
 interface AboutModalProps {
   onClose: () => void;
@@ -10,18 +18,27 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none">
       <div
         id="about-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="about-title"
+        onKeyDown={(event) => {
+          event.stopPropagation();
+          if (event.key === 'Escape') onClose();
+        }}
         className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#111622] border border-slate-700 shadow-2xl text-slate-100 flex flex-col"
       >
         {/* HEADER */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800 sticky top-0 bg-[#111622]/95 backdrop-blur z-10">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
-            <h2 className="text-lg font-bold font-['Chakra_Petch',sans-serif] tracking-wider text-white">
-              ACERCA DE TAN FX
+            <h2 id="about-title" className="text-lg font-bold font-['Chakra_Petch',sans-serif] tracking-wider text-white">
+              Bienvenidos a TAN FX
             </h2>
           </div>
           <button
             onClick={onClose}
+            aria-label="Cerrar bienvenida"
+            autoFocus
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
@@ -31,24 +48,33 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
         {/* CONTENT */}
         <div className="p-6 space-y-6 text-sm">
           {/* BRAND HERO */}
-          <div className="text-center p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/60 border border-red-500/40 text-red-400 text-xs font-mono uppercase tracking-widest font-bold">
-              <Radio className="w-3.5 h-3.5 animate-pulse" />
-              CONSOLA PROFESIONAL EN VIVO
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-wider text-white font-['Chakra_Petch',sans-serif]">
-              TAN FX
-            </h1>
-            <p className="text-sm font-semibold uppercase tracking-widest text-cyan-400 font-mono">
-              Performance Soundboard
-            </p>
-            <div className="pt-2 border-t border-slate-800/80">
-              <p className="text-sm font-bold text-amber-300">
-                Diseñada por Payaso Tan Barbudo
+          <div className="grid gap-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:grid-cols-[7rem_1fr] sm:items-center">
+            <img
+              src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
+              alt="Tan DJ en su consola"
+              width="112"
+              height="112"
+              className="mx-auto rounded-xl"
+            />
+            <div className="space-y-3">
+              <p className="text-base font-bold text-amber-300">¡Hola! Soy Tan Barbudo.</p>
+              <p className="leading-relaxed text-slate-300">
+                Creé TAN FX para que tengas la música y los efectos de tu show a mano.
+                ¡Que lo disfrutes!
               </p>
-              <p className="text-xs text-slate-300 mt-1 max-w-md mx-auto leading-relaxed">
-                Una herramienta creada para facilitar el control de música, efectos y sonidos durante presentaciones en vivo.
-              </p>
+              <nav aria-label="Redes de Tan Barbudo" className="flex flex-wrap gap-2">
+                {socialLinks.map(({ name, url }) => (
+                  <a
+                    key={name}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-cyan-300 hover:border-cyan-400 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
+                  >
+                    {name}
+                  </a>
+                ))}
+              </nav>
             </div>
           </div>
 
@@ -132,7 +158,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
             onClick={onClose}
             className="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition"
           >
-            Entendido
+            Ir a la consola
           </button>
         </div>
       </div>
