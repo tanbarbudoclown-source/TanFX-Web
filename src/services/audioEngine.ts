@@ -35,11 +35,14 @@ class AudioEngine {
 
   // Active playing pads: padId -> ActivePadInstance
   private activePads: Map<string, ActivePadInstance> = new Map();
+  private padPlaybackGeneration = 0;
 
   // BGM playback
   private bgmAudio: HTMLAudioElement | null = null;
   private bgmSource: MediaElementAudioSourceNode | null = null;
-  private bgmFileId: string | null = null;
+  private bgmObjectUrl: string | null = null;
+  private bgmTrackGeneration = 0;
+  private bgmFadeTimer: ReturnType<typeof setTimeout> | null = null;
   private bgmTargetVolume: number = 0.8;
   private bgmDuckLevel: number = 0.25;
   private bgmIsLoop: boolean = true;
@@ -145,6 +148,7 @@ class AudioEngine {
   public async triggerPad(pad: SoundPad, bankId: string): Promise<boolean> {
     const ctx = this.initContext();
     if (!pad.fileId) return false;
+    const generation = this.padPlaybackGeneration;
 
     // Check if already playing
     if (this.activePads.has(pad.id)) {
@@ -158,6 +162,7 @@ class AudioEngine {
     }
 
     const buffer = await this.loadAudioBuffer(pad.fileId);
+    if (generation !== this.padPlaybackGeneration) return false;
     if (!buffer) {
       console.warn(`Could not load audio buffer for pad ${pad.id}`);
       return false;
@@ -218,13 +223,14 @@ class AudioEngine {
 
   public stopPad(padId: string, fadeDurationOverride?: number): void {
     const instance = this.activePads.get(padId);
-    if (!instance || !this.ctx || instance.isStopping) return;
+    if (!instance || !this.ctx) return;
 
-    instance.isStopping = true;
-    const now = this.ctx.currentTime;
     const fade = fadeDurationOverride !== undefined ? fadeDurationOverride : instance.fadeOut;
+    if (instance.isStopping && fade > 0.05) return;
+    instance.isStopping = true;
 
     if (fade > 0.05) {
+      const now = this.ctx.currentTime;
       instance.gainNode.gain.setValueAtTime(instance.gainNode.gain.value, now);
       instance.gainNode.gain.linearRampToValueAtTime(0.0001, now + fade);
       setTimeout(() => {
@@ -233,7 +239,7 @@ class AudioEngine {
         } catch {
           // already stopped
         }
-        this.cleanupPad(padId);
+        if (this.activePads.get(padId) === instance) this.cleanupPad(padId);
       }, Math.round(fade * 1000) + 20);
     } else {
       try {
@@ -278,6 +284,7 @@ class AudioEngine {
 
   // --- Master Stop / Fade / Pause ---
   public stopAll(includeBgm: boolean = false): void {
+    this.padPlaybackGeneration++;
     if (!this.ctx) return;
 
     // Immediately stop all pads
@@ -326,27 +333,28 @@ class AudioEngine {
   }
 
   // --- Background Music (BGM) Channel ---
-  public async setBgmTrack(fileId: string, blob?: Blob): Promise<boolean> {
+  public async setBgmTrack(fileId: string | null, blob?: Blob): Promise<boolean> {
+    const generation = ++this.bgmTrackGeneration;
     this.stopBgm();
-    this.bgmFileId = fileId;
-
-    let fileBlob = blob;
-    if (!fileBlob) {
-      const stored = await storage.getAudioBlob(fileId);
-      if (stored) fileBlob = stored.blob;
+    if (this.bgmAudio) {
+      this.bgmAudio.onended = null;
+      this.bgmAudio.removeAttribute('src');
+      this.bgmAudio.load();
+      this.bgmAudio = null;
     }
+    this.bgmSource?.disconnect();
+    this.bgmSource = null;
+    if (this.bgmObjectUrl) URL.revokeObjectURL(this.bgmObjectUrl);
+    this.bgmObjectUrl = null;
+    this.notifyStatus();
 
-    if (!fileBlob) return false;
+    if (!fileId) return false;
+    const fileBlob = blob ?? (await storage.getAudioBlob(fileId))?.blob;
+    if (!fileBlob || generation !== this.bgmTrackGeneration) return false;
 
     const ctx = this.initContext();
-    const url = URL.createObjectURL(fileBlob);
-
-    if (this.bgmAudio) {
-      this.bgmAudio.pause();
-      this.bgmAudio.src = '';
-    }
-
-    this.bgmAudio = new Audio(url);
+    this.bgmObjectUrl = URL.createObjectURL(fileBlob);
+    this.bgmAudio = new Audio(this.bgmObjectUrl);
     this.bgmAudio.loop = this.bgmIsLoop;
     this.bgmAudio.crossOrigin = 'anonymous';
 
@@ -367,15 +375,19 @@ class AudioEngine {
   }
 
   public playBgm(): void {
-    if (!this.bgmAudio) return;
+    const audio = this.bgmAudio;
+    if (!audio) return;
     this.initContext();
-    this.bgmAudio.loop = this.bgmIsLoop;
-    this.bgmAudio.play().then(() => {
+    audio.loop = this.bgmIsLoop;
+    audio.play().then(() => {
+      if (audio !== this.bgmAudio || audio.paused) return;
       this.bgmIsPlaying = true;
       this.bgmIsPaused = false;
       this.applyDucking();
       this.notifyStatus();
-    }).catch(console.error);
+    }).catch((error) => {
+      if (audio === this.bgmAudio && error.name !== 'AbortError') console.error(error);
+    });
   }
 
   public pauseBgm(): void {
@@ -387,6 +399,14 @@ class AudioEngine {
   }
 
   public stopBgm(): void {
+    if (this.bgmFadeTimer !== null) {
+      clearTimeout(this.bgmFadeTimer);
+      this.bgmFadeTimer = null;
+      if (this.bgmGain && this.ctx) {
+        this.bgmGain.gain.cancelScheduledValues(this.ctx.currentTime);
+        this.applyDucking();
+      }
+    }
     if (!this.bgmAudio) return;
     this.bgmAudio.pause();
     this.bgmAudio.currentTime = 0;
@@ -414,17 +434,13 @@ class AudioEngine {
 
   public fadeBgm(duration: number = 2.0): void {
     if (!this.bgmGain || !this.ctx || !this.bgmAudio) return;
+    if (this.bgmFadeTimer !== null) clearTimeout(this.bgmFadeTimer);
     const now = this.ctx.currentTime;
+    this.bgmGain.gain.cancelScheduledValues(now);
     this.bgmGain.gain.setValueAtTime(this.bgmGain.gain.value, now);
     this.bgmGain.gain.linearRampToValueAtTime(0.0001, now + duration);
 
-    setTimeout(() => {
-      this.stopBgm();
-      // Restore gain node level for next playback
-      if (this.bgmGain && this.ctx) {
-        this.bgmGain.gain.setValueAtTime(this.bgmTargetVolume, this.ctx.currentTime);
-      }
-    }, Math.round(duration * 1000) + 30);
+    this.bgmFadeTimer = setTimeout(() => this.stopBgm(), Math.round(duration * 1000) + 30);
   }
 
   private applyDucking() {

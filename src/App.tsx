@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Show, Bank, SoundPad, PadPlaybackStatus, BgmPlaybackStatus } from './types';
-import { storage, createEmptyBank, createDefaultShow } from './services/storage';
+import { storage, createEmptyBank, createDefaultShow, withBgmDefaults } from './services/storage';
 import { audioEngine } from './services/audioEngine';
 import { Header } from './components/Header';
 import { BankBar } from './components/BankBar';
@@ -21,10 +21,14 @@ const KEY_MAP: Record<string, number> = {
   'z': 18, 'x': 19, 'c': 20, 'v': 21, 'b': 22, 'n': 23,
 };
 
+const WELCOME_DISMISSED_KEY = 'tan-fx-welcome-dismissed';
+
 export default function App() {
   const [shows, setShows] = useState<Show[]>([]);
   const [activeShowId, setActiveShowId] = useState<string>('');
   const [activeBankId, setActiveBankId] = useState<string>('');
+  const activeShowIdRef = useRef('');
+  const showSelectionGeneration = useRef(0);
 
   // Performance & Locks
   const [performanceMode, setPerformanceMode] = useState<boolean>(false);
@@ -33,7 +37,13 @@ export default function App() {
   // Modals & Panels
   const [selectedPadForSettings, setSelectedPadForSettings] = useState<SoundPad | null>(null);
   const [isShowsModalOpen, setIsShowsModalOpen] = useState<boolean>(false);
-  const [isAboutModalOpen, setIsAboutModalOpen] = useState<boolean>(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(() => {
+    try {
+      return localStorage.getItem(WELCOME_DISMISSED_KEY) !== 'true';
+    } catch {
+      return true;
+    }
+  });
   const [isBgmBarOpen, setIsBgmBarOpen] = useState<boolean>(false);
 
   // Custom Audio Naming & Context Menu (Requirements 1, 2, 3, 4, 9, 10)
@@ -65,32 +75,38 @@ export default function App() {
   });
   const [masterVolume, setMasterVolume] = useState<number>(1.0);
 
+  const applyShow = useCallback((show: Show) => {
+    activeShowIdRef.current = show.id;
+    audioEngine.stopAll();
+    setActiveShowId(show.id);
+    setActiveBankId(show.activeBankId || show.banks[0]?.id || '');
+    setSelectedPadForSettings(null);
+    setPendingAudioLoad(null);
+    setPadToRename(null);
+    setContextMenuState(null);
+    targetFilePadRef.current = null;
+
+    const volume = show.masterVolume ?? 1.0;
+    setMasterVolume(volume);
+    audioEngine.setMasterVolume(volume);
+    audioEngine.setBgmVolume(show.bgm.volume);
+    audioEngine.setBgmLoop(show.bgm.loop);
+    audioEngine.setBgmDuckLevel(show.bgm.duckLevel);
+    audioEngine.setBgmTrack(show.bgm.fileId).catch(console.error);
+  }, []);
+
   // 1. Load initial shows & configuration from IndexedDB
   useEffect(() => {
     let isMounted = true;
     (async () => {
       try {
         const loadedShows = await storage.getAllShows();
+        const storedActiveId = await storage.getActiveShowId();
         if (!isMounted) return;
 
         setShows(loadedShows);
-        const storedActiveId = await storage.getActiveShowId();
-        const initialShow = (storedActiveId && loadedShows.find((s) => s.id === storedActiveId)) || loadedShows[0];
-
-        if (initialShow) {
-          setActiveShowId(initialShow.id);
-          setActiveBankId(initialShow.activeBankId || initialShow.banks[0]?.id || '');
-          setMasterVolume(initialShow.masterVolume ?? 1.0);
-          audioEngine.setMasterVolume(initialShow.masterVolume ?? 1.0);
-
-          // Configure BGM if saved
-          if (initialShow.bgm.fileId) {
-            audioEngine.setBgmTrack(initialShow.bgm.fileId).catch(console.error);
-            audioEngine.setBgmVolume(initialShow.bgm.volume);
-            audioEngine.setBgmLoop(initialShow.bgm.loop);
-            audioEngine.setBgmDuckLevel(initialShow.bgm.duckLevel);
-          }
-        }
+        const initialShow = loadedShows.find((show) => show.id === storedActiveId) || loadedShows[0];
+        if (initialShow) applyShow(initialShow);
       } catch (err) {
         console.error('Failed to initialize shows from storage:', err);
       }
@@ -99,7 +115,7 @@ export default function App() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [applyShow]);
 
   // 2. Subscribe to AudioEngine real-time playhead updates
   useEffect(() => {
@@ -171,6 +187,7 @@ export default function App() {
   const handleLoadAudioFile = async (pad: SoundPad, file: File) => {
     try {
       const { fileId, duration } = await audioEngine.registerFile(file);
+      if (activeShowIdRef.current !== activeShowId) return;
       // Pre-fill the field using filename without extension (e.g. magia_final.mp3 -> magia_final)
       const cleanName = file.name.replace(/\.[^/.]+$/, '');
 
@@ -415,7 +432,9 @@ export default function App() {
   const handleLoadBgmTrack = async (file: File) => {
     try {
       const { fileId } = await audioEngine.registerFile(file);
-      await audioEngine.setBgmTrack(fileId, file);
+      if (activeShowIdRef.current === activeShowId) {
+        await audioEngine.setBgmTrack(fileId, file);
+      }
 
       updateCurrentShow((show) => ({
         ...show,
@@ -461,31 +480,28 @@ export default function App() {
   };
 
   // Show Management Handlers
-  const handleSelectShow = async (showId: string) => {
-    const targetShow = shows.find((s) => s.id === showId);
-    if (!targetShow) return;
+  const selectShow = (show: Show) => {
+    showSelectionGeneration.current++;
+    applyShow(show);
+    storage.setActiveShowId(show.id).catch(console.error);
+  };
 
-    setActiveShowId(targetShow.id);
-    setActiveBankId(targetShow.activeBankId || targetShow.banks[0]?.id || '');
-    setMasterVolume(targetShow.masterVolume ?? 1.0);
-    audioEngine.setMasterVolume(targetShow.masterVolume ?? 1.0);
-    await storage.setActiveShowId(targetShow.id);
+  const handleSelectShow = (showId: string) => {
+    const targetShow = shows.find((show) => show.id === showId);
+    if (targetShow && targetShow.id !== activeShowIdRef.current) selectShow(targetShow);
+  };
 
-    if (targetShow.bgm.fileId) {
-      audioEngine.setBgmTrack(targetShow.bgm.fileId).catch(console.error);
-      audioEngine.setBgmVolume(targetShow.bgm.volume);
-      audioEngine.setBgmLoop(targetShow.bgm.loop);
-      audioEngine.setBgmDuckLevel(targetShow.bgm.duckLevel);
-    }
+  const addShow = async (show: Show) => {
+    const generation = ++showSelectionGeneration.current;
+    await storage.saveShow(show, { activate: true });
+    setShows((previousShows) => [...previousShows, show]);
+    if (generation === showSelectionGeneration.current) applyShow(show);
   };
 
   const handleCreateShow = async (name: string) => {
     const newId = `show_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const newShow = createDefaultShow(newId, name);
-    await storage.saveShow(newShow);
-
-    setShows((prev) => [...prev, newShow]);
-    await handleSelectShow(newId);
+    await addShow(newShow).catch(console.error);
   };
 
   const handleRenameShow = async (showId: string, newName: string) => {
@@ -514,19 +530,15 @@ export default function App() {
       updatedAt: Date.now(),
     };
 
-    await storage.saveShow(newShow);
-    setShows((prev) => [...prev, newShow]);
-    await handleSelectShow(newId);
+    await addShow(newShow).catch(console.error);
   };
 
   const handleDeleteShow = async (showId: string) => {
     if (shows.length <= 1) return;
     await storage.deleteShow(showId);
     const remaining = shows.filter((s) => s.id !== showId);
-    setShows(remaining);
-    if (activeShowId === showId) {
-      await handleSelectShow(remaining[0].id);
-    }
+    setShows((previousShows) => previousShows.filter((show) => show.id !== showId));
+    if (activeShowIdRef.current === showId) selectShow(remaining[0]);
   };
 
   const handleExportShow = (show: Show) => {
@@ -557,14 +569,21 @@ export default function App() {
         updatedAt: Date.now(),
       };
 
-      await storage.saveShow(importedShow);
-      setShows((prev) => [...prev, importedShow]);
-      await handleSelectShow(importedId);
+      await addShow(withBgmDefaults(importedShow));
       setIsShowsModalOpen(false);
       alert(`Show "${importedShow.name}" importado con éxito.`);
     } catch (err) {
       console.error('Error importing show:', err);
       alert('No se pudo importar el archivo JSON del show.');
+    }
+  };
+
+  const closeAbout = () => {
+    setIsAboutModalOpen(false);
+    try {
+      localStorage.setItem(WELCOME_DISMISSED_KEY, 'true');
+    } catch {
+      // The welcome can still be dismissed when localStorage is unavailable.
     }
   };
 
@@ -791,7 +810,7 @@ export default function App() {
 
       {/* 7. ABOUT MODAL */}
       {isAboutModalOpen && (
-        <AboutModal onClose={() => setIsAboutModalOpen(false)} />
+        <AboutModal onClose={closeAbout} />
       )}
 
       {/* 8. PWA OFFLINE CONNECTIVITY INDICATOR */}

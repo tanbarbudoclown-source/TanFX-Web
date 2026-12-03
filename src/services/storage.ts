@@ -7,6 +7,18 @@ import { Show, Bank, SoundPad, BgmConfig } from '../types';
 
 const DB_NAME = 'TAN_FX_DB';
 const DB_VERSION = 1;
+const DEFAULT_BGM_CONFIG: BgmConfig = {
+  fileId: null,
+  fileName: null,
+  volume: 0.8,
+  loop: true,
+  duckLevel: 0.25,
+  fadeOut: 1.0,
+};
+
+export function withBgmDefaults(show: Show): Show {
+  return { ...show, bgm: { ...DEFAULT_BGM_CONFIG, ...show.bgm } };
+}
 
 export interface StoredAudio {
   fileId: string;
@@ -57,21 +69,12 @@ export function createDefaultShow(id: string, name: string): Show {
     createEmptyBank(`${id}_bank_d`, 'BANCO D'),
   ];
 
-  const bgm: BgmConfig = {
-    fileId: null,
-    fileName: null,
-    volume: 0.8,
-    loop: true,
-    duckLevel: 0.25,
-    fadeOut: 1.0,
-  };
-
   return {
     id,
     name,
     banks,
     activeBankId: banks[0].id,
-    bgm,
+    bgm: { ...DEFAULT_BGM_CONFIG },
     masterVolume: 1.0,
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -179,7 +182,7 @@ class StorageService {
           const initialShow = createDefaultShow('show_infantil', 'SHOW INFANTIL');
           this.saveShow(initialShow).then(() => resolve([initialShow])).catch(reject);
         } else {
-          resolve(shows);
+          resolve(shows.map(withBgmDefaults));
         }
       };
       req.onerror = () => reject(req.error);
@@ -197,15 +200,18 @@ class StorageService {
     });
   }
 
-  async saveShow(show: Show): Promise<void> {
+  async saveShow(show: Show, options: { activate?: boolean } = {}): Promise<void> {
     const db = await this.getDB();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction('shows', 'readwrite');
+      const tx = db.transaction(options.activate ? ['shows', 'metadata'] : 'shows', 'readwrite');
       const store = tx.objectStore('shows');
       const updatedShow = { ...show, updatedAt: Date.now() };
-      const req = store.put(updatedShow);
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
+      store.put(updatedShow);
+      if (options.activate) {
+        tx.objectStore('metadata').put({ key: 'activeShowId', value: show.id });
+      }
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
     });
   }
 
@@ -237,9 +243,9 @@ class StorageService {
     return new Promise((resolve, reject) => {
       const tx = db.transaction('metadata', 'readwrite');
       const store = tx.objectStore('metadata');
-      const req = store.put({ key: 'activeShowId', value: id });
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
+      store.put({ key: 'activeShowId', value: id });
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
     });
   }
 }

@@ -85,6 +85,7 @@ export const ShowsModal: React.FC<ShowsModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Cerrar Mis Shows"
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
@@ -161,6 +162,8 @@ export const ShowsModal: React.FC<ShowsModalProps> = ({
                 return (
                   <div
                     key={show.id}
+                    role="group"
+                    aria-label={show.name}
                     className={`flex items-center justify-between p-3.5 rounded-xl border transition ${
                       isActive
                         ? 'bg-slate-800/90 border-amber-500/80 shadow-[0_0_15px_rgba(245,158,11,0.2)]'
