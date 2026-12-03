@@ -85,10 +85,10 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
             <button type="button" aria-label="Cue anterior" title="Cue anterior" disabled={currentCueIndex <= 0} onClick={() => moveToCue(currentCueIndex - 1)} className="flex min-h-11 min-w-0 sm:min-h-14 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
               <ChevronLeft className="h-5 w-5 shrink-0" /><span>Anterior</span>
             </button>
-            <button type="button" aria-label="Reproducir cue actual" title="Reproducir cue actual" disabled={!current || !current.pad} onClick={() => current && current.pad && onPlayCue(current.cue, currentCueIndex)} className="flex min-h-14 min-w-0 items-center justify-center gap-1 rounded-lg bg-cyan-600 px-2 text-xs font-black text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" aria-label="Reproducir cue actual" title="Reproducir cue actual" disabled={!current || !current.pad} onClick={() => current && current.pad && onPlayCue(current.cue, currentCueIndex)} className="flex min-h-11 min-w-0 sm:min-h-14 items-center justify-center gap-1 rounded-lg bg-cyan-600 px-2 text-xs font-black text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40">
               <Play className="h-4 w-4 shrink-0 fill-current" /><span>Reproducir</span>
             </button>
-            <button type="button" aria-label="Cue siguiente" title="Cue siguiente" disabled={currentCueIndex >= cues.length - 1} onClick={() => moveToCue(currentCueIndex + 1)} className="flex min-h-14 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
+            <button type="button" aria-label="Cue siguiente" title="Cue siguiente" disabled={currentCueIndex >= cues.length - 1} onClick={() => moveToCue(currentCueIndex + 1)} className="flex min-h-11 min-w-0 sm:min-h-14 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
               <span>Siguiente</span><ChevronRight className="h-5 w-5 shrink-0" />
             </button>
           </div>
