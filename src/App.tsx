@@ -158,7 +158,7 @@ export default function App() {
 
   const handleCueSequenceChange = (cues: ShowCue[]) => {
     updateCurrentShow((show) => ({ ...show, cues }));
-    setCurrentCueIndex(cues.length ? Math.min(currentCueIndex, cues.length - 1) : -1);
+    setCurrentCueIndex(cues.length ? (currentCueIndex < 0 ? 0 : Math.min(currentCueIndex, cues.length - 1)) : -1);
   };
 
   const handlePlayCue = (cue: ShowCue, index: number) => {
