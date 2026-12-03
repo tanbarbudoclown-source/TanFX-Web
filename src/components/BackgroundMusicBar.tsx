@@ -50,7 +50,11 @@ export const BackgroundMusicBar: React.FC<BackgroundMusicBarProps> = ({
   return (
     <div
       id="background-music-section"
-      className="bg-[#0c1018] border-t border-slate-800 transition-all select-none shadow-2xl"
+      className={`relative select-none border-t-2 transition-all shadow-[0_-10px_35px_rgba(0,0,0,0.3)] ${
+        status.isPlaying
+          ? 'border-cyan-400 bg-gradient-to-r from-[#10212a] via-[#101722] to-[#0c1018]'
+          : 'border-cyan-500/70 bg-gradient-to-r from-[#111b27] via-[#0e141e] to-[#0c1018]'
+      }`}
     >
       {/* Hidden file input */}
       <input
@@ -61,25 +65,49 @@ export const BackgroundMusicBar: React.FC<BackgroundMusicBarProps> = ({
         className="hidden"
       />
 
-      {/* TOP TOGGLE TAB / MINI STATUS BAR */}
-      <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-800/60 bg-[#0e131d]">
-        <div className="flex items-center gap-2">
+      {/* Always-visible music dock */}
+      <div className="flex min-h-[76px] items-center justify-between gap-3 border-b border-slate-700/70 bg-black/10 px-3 py-2 sm:px-5">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <button
             onClick={onToggleOpen}
-            className="flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-cyan-400 transition"
+            aria-expanded={isOpen}
+            aria-controls="background-music-controls"
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 text-left transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
-            <Music className={`w-3.5 h-3.5 text-cyan-400 ${status.isPlaying ? 'animate-pulse' : ''}`} />
-            <span className="font-['Chakra_Petch',sans-serif] tracking-wider uppercase">
-              BACKGROUND MUSIC (MÚSICA DE FONDO)
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${status.isPlaying ? 'border-cyan-300/60 bg-cyan-400/15 text-cyan-200' : 'border-slate-600 bg-slate-800/80 text-cyan-300'}`}>
+              <Music className={`h-5 w-5 ${status.isPlaying ? 'animate-pulse' : ''}`} />
             </span>
-            {isOpen ? <ChevronDown className="w-3.5 h-3.5 text-slate-500" /> : <ChevronUp className="w-3.5 h-3.5 text-slate-500" />}
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="font-['Chakra_Petch',sans-serif] text-sm font-bold uppercase tracking-wider text-white sm:text-base">
+                  Música de fondo
+                </span>
+                <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 lg:inline">
+                  Background music
+                </span>
+              </span>
+              <span className="mt-0.5 block truncate text-xs text-slate-300 sm:text-sm">
+                {config.fileName || 'Sin pista cargada · agrega música para ambientar tu show'}
+              </span>
+            </span>
+            <span className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide sm:inline-flex ${
+              status.isPlaying
+                ? 'border-emerald-400/50 bg-emerald-950/70 text-emerald-300'
+                : config.fileId
+                  ? 'border-slate-600 bg-slate-800/80 text-slate-300'
+                  : 'border-amber-500/40 bg-amber-950/40 text-amber-200'
+            }`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${status.isPlaying ? 'animate-pulse bg-emerald-400' : config.fileId ? 'bg-slate-400' : 'bg-amber-400'}`} />
+              {status.isPlaying ? 'Sonando' : config.fileId ? 'Lista' : 'Sin pista'}
+            </span>
+            {isOpen ? <ChevronDown className="h-5 w-5 shrink-0 text-slate-300" /> : <ChevronUp className="h-5 w-5 shrink-0 text-slate-300" />}
           </button>
 
           {/* DUCKING STATUS BADGE */}
           {status.isDucked && (
             <span
               id="bgm-ducking-badge"
-              className="flex items-center gap-1 px-2 py-0.5 rounded bg-amber-950/80 border border-amber-500/60 text-[10px] font-bold text-amber-300 animate-pulse"
+              className="flex items-center gap-1 rounded border border-amber-500/60 bg-amber-950/80 px-2 py-1 text-[10px] font-bold text-amber-300 animate-pulse"
               title="Auto-ducking activado: El volumen de la música está atenuado temporalmente por un efecto o voz"
             >
               <ArrowDown className="w-3 h-3 text-amber-400" />
@@ -87,58 +115,57 @@ export const BackgroundMusicBar: React.FC<BackgroundMusicBarProps> = ({
             </span>
           )}
 
-          {config.fileName && (
-            <span className="text-[11px] text-slate-400 truncate max-w-[140px] sm:max-w-xs font-mono">
-              {config.fileName}
-            </span>
-          )}
         </div>
 
-        {/* QUICK MINI CONTROLS (ALWAYS ACCESSIBLE EVEN IF COLLAPSED) */}
-        <div className="flex items-center gap-2">
+        {/* Large, reachable controls stay visible while the panel is collapsed. */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {config.fileId && (
             <>
               {status.isPlaying ? (
                 <button
                   onClick={onPause}
-                  className="p-1 rounded bg-amber-600 hover:bg-amber-500 text-white transition"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-amber-400/50 bg-amber-600 text-white shadow-lg transition hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                   title="Pausar música"
+                  aria-label="Pausar música de fondo"
                 >
-                  <Pause className="w-3.5 h-3.5" />
+                  <Pause className="h-4 w-4" />
                 </button>
               ) : (
                 <button
                   onClick={onPlay}
-                  className="p-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white transition"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-400/50 bg-emerald-600 text-white shadow-lg transition hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                   title="Reproducir música"
+                  aria-label="Reproducir música de fondo"
                 >
-                  <Play className="w-3.5 h-3.5 fill-white" />
+                  <Play className="h-4 w-4 fill-white" />
                 </button>
               )}
               <button
                 onClick={onStop}
-                className="p-1 rounded bg-red-600 hover:bg-red-500 text-white transition"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-red-400/50 bg-red-600 text-white shadow-lg transition hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
                 title="Detener música"
+                aria-label="Detener música de fondo"
               >
-                <Square className="w-3.5 h-3.5 fill-white" />
+                <Square className="h-4 w-4 fill-white" />
               </button>
             </>
           )}
 
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 border border-slate-750"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-cyan-300 bg-cyan-500 px-2.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.18)] transition hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 sm:px-4 sm:text-xs"
             title="Cargar archivo de música"
+            aria-label={config.fileId ? 'Cambiar música de fondo' : 'Cargar música de fondo'}
           >
-            <Upload className="w-3 h-3" />
-            <span className="hidden sm:inline">{config.fileId ? 'CAMBIAR' : 'CARGAR PISTA'}</span>
+            <Upload className="h-4 w-4" />
+            <span>{config.fileId ? 'Cambiar pista' : 'Cargar música'}</span>
           </button>
         </div>
       </div>
 
       {/* FULL PANEL WHEN EXPANDED */}
       {isOpen && (
-        <div className="p-3 grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+        <div id="background-music-controls" className="grid grid-cols-1 items-center gap-3 border-t border-cyan-500/20 bg-[#0c1018] p-3 md:grid-cols-3">
           {/* TRACK INFO & PROGRESS */}
           <div className="flex flex-col space-y-1">
             <div className="flex items-center justify-between text-xs">
