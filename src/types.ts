@@ -50,12 +50,19 @@ export interface BgmConfig {
   fadeOut: number;
 }
 
+export interface ShowCue {
+  id: string;
+  bankId: string;
+  padId: string;
+}
+
 export interface Show {
   id: string;
   name: string;
   banks: Bank[];
   activeBankId: string;
   bgm: BgmConfig;
+  cues?: ShowCue[];
   masterVolume: number;
   createdAt: number;
   updatedAt: number;

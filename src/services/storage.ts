@@ -75,6 +75,7 @@ export function createDefaultShow(id: string, name: string): Show {
     banks,
     activeBankId: banks[0].id,
     bgm: { ...DEFAULT_BGM_CONFIG },
+    cues: [],
     masterVolume: 1.0,
     createdAt: Date.now(),
     updatedAt: Date.now(),
