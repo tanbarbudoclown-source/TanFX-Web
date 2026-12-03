@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+
+@media (max-width: 639px) {
+  #bank-bar {
+    scrollbar-width: none;
+  }
+
+  #bank-bar::-webkit-scrollbar {
+    display: none;
+  }
+}
