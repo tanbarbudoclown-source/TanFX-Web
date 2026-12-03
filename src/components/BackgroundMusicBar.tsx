@@ -66,15 +66,15 @@ export const BackgroundMusicBar: React.FC<BackgroundMusicBarProps> = ({
       />
 
       {/* Always-visible music dock */}
-      <div className="flex min-h-[76px] items-center justify-between gap-3 border-b border-slate-700/70 bg-black/10 px-3 py-2 sm:px-5">
+      <div className="flex min-h-[64px] items-center justify-between gap-2 border-b border-slate-700/70 bg-black/10 px-2 py-1.5 sm:min-h-[76px] sm:gap-3 sm:px-5 sm:py-2">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <button
             onClick={onToggleOpen}
             aria-expanded={isOpen}
             aria-controls="background-music-controls"
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 text-left transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-lg sm:gap-3 py-1 text-left transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${status.isPlaying ? 'border-cyan-300/60 bg-cyan-400/15 text-cyan-200' : 'border-slate-600 bg-slate-800/80 text-cyan-300'}`}>
+            <span className={`flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-xl border ${status.isPlaying ? 'border-cyan-300/60 bg-cyan-400/15 text-cyan-200' : 'border-slate-600 bg-slate-800/80 text-cyan-300'}`}>
               <Music className={`h-5 w-5 ${status.isPlaying ? 'animate-pulse' : ''}`} />
             </span>
             <span className="min-w-0 flex-1">
@@ -158,7 +158,8 @@ export const BackgroundMusicBar: React.FC<BackgroundMusicBarProps> = ({
             aria-label={config.fileId ? 'Cambiar música de fondo' : 'Cargar música de fondo'}
           >
             <Upload className="h-4 w-4" />
-            <span>{config.fileId ? 'Cambiar pista' : 'Cargar música'}</span>
+            <span className="sm:hidden">{config.fileId ? 'Cambiar' : 'Cargar'}</span>
+            <span className="hidden sm:inline">{config.fileId ? 'Cambiar pista' : 'Cargar música'}</span>
           </button>
         </div>
       </div>
