@@ -42,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       id="main-header"
-      className="bg-[#0e131d] border-b border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-3 shadow-lg select-none"
+      className="bg-[#0e131d] border-b border-slate-800 px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-lg sm:px-3 sm:py-2 sm:gap-3 select-none"
     >
       {/* BRANDING SECTION */}
       <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* MASTER CONTROLS SECTION */}
-      <div className="flex items-center flex-wrap gap-2 lg:gap-3">
+      <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 lg:gap-3">
         {/* Active sounds counter indicator */}
         {activeSoundsCount > 0 && (
           <div
@@ -91,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
         )}
 
         {/* Master Volume */}
-        <div className="flex items-center gap-2 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-800">
+        <div className="flex items-center gap-2 bg-slate-900/90 px-2 py-0.5 rounded-lg border sm:px-2.5 sm:py-1 border-slate-800">
           <button
             id="btn-master-mute-toggle"
             onClick={() => onMasterVolumeChange(masterVolume > 0 ? 0 : 1)}
