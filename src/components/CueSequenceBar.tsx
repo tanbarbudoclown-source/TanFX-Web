@@ -67,8 +67,8 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
 
   return (
     <>
-      <section aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-3 py-3 sm:px-4 xl:max-h-none xl:flex xl:min-h-0 xl:w-[420px] xl:flex-col xl:overflow-hidden xl:border-y-0 xl:border-l xl:px-4 xl:py-4 2xl:w-[480px]">
-        <div className="flex flex-col gap-3 xl:min-h-0 xl:flex-1">
+      <section aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-2 py-2 sm:px-4 sm:py-3 xl:max-h-none xl:flex xl:min-h-0 xl:w-[420px] xl:flex-col xl:overflow-hidden xl:border-y-0 xl:border-l xl:px-4 xl:py-4 2xl:w-[480px]">
+        <div className="flex flex-col gap-2 xl:min-h-0 xl:flex-1 xl:gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <ListMusic className="h-5 w-5 shrink-0 text-cyan-300" />
             <span className="shrink-0 text-sm font-black uppercase tracking-wider text-cyan-100">Lista del show</span>
@@ -82,21 +82,21 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
             )}
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <button type="button" aria-label="Cue anterior" title="Cue anterior" disabled={currentCueIndex <= 0} onClick={() => moveToCue(currentCueIndex - 1)} className="flex min-h-14 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
+            <button type="button" aria-label="Cue anterior" title="Cue anterior" disabled={currentCueIndex <= 0} onClick={() => moveToCue(currentCueIndex - 1)} className="flex min-h-11 min-w-0 sm:min-h-14 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
               <ChevronLeft className="h-5 w-5 shrink-0" /><span>Anterior</span>
             </button>
-            <button type="button" aria-label="Reproducir cue actual" title="Reproducir cue actual" disabled={!current || !current.pad} onClick={() => current && current.pad && onPlayCue(current.cue, currentCueIndex)} className="flex min-h-14 min-w-0 items-center justify-center gap-1 rounded-lg bg-cyan-600 px-2 text-xs font-black text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" aria-label="Reproducir cue actual" title="Reproducir cue actual" disabled={!current || !current.pad} onClick={() => current && current.pad && onPlayCue(current.cue, currentCueIndex)} className="flex min-h-11 min-w-0 sm:min-h-14 items-center justify-center gap-1 rounded-lg bg-cyan-600 px-2 text-xs font-black text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40">
               <Play className="h-4 w-4 shrink-0 fill-current" /><span>Reproducir</span>
             </button>
-            <button type="button" aria-label="Cue siguiente" title="Cue siguiente" disabled={currentCueIndex >= cues.length - 1} onClick={() => moveToCue(currentCueIndex + 1)} className="flex min-h-14 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
+            <button type="button" aria-label="Cue siguiente" title="Cue siguiente" disabled={currentCueIndex >= cues.length - 1} onClick={() => moveToCue(currentCueIndex + 1)} className="flex min-h-11 min-w-0 sm:min-h-14 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
               <span>Siguiente</span><ChevronRight className="h-5 w-5 shrink-0" />
             </button>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setIsEditorOpen(true)} className="min-h-12 rounded-lg border border-cyan-800 px-3 text-xs font-black text-cyan-200 hover:bg-cyan-950/70">
+            <button type="button" onClick={() => setIsEditorOpen(true)} className="min-h-10 rounded-lg border border-cyan-800 sm:min-h-12 px-3 text-xs font-black text-cyan-200 hover:bg-cyan-950/70">
               EDITAR LISTA
             </button>
-            <button type="button" aria-expanded={isNotesOpen} onClick={() => setIsNotesOpen((open) => !open)} className="min-h-12 rounded-lg border border-violet-800 px-3 text-xs font-black text-violet-200 hover:bg-violet-950/50 xl:hidden">
+            <button type="button" aria-expanded={isNotesOpen} onClick={() => setIsNotesOpen((open) => !open)} className="min-h-10 rounded-lg border border-violet-800 sm:min-h-12 px-3 text-xs font-black text-violet-200 hover:bg-violet-950/50 xl:hidden">
               {isNotesOpen ? 'OCULTAR NOTAS' : 'VER NOTAS'}
             </button>
           </div>
