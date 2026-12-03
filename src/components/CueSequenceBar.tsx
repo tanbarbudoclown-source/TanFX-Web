@@ -67,42 +67,41 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
 
   return (
     <>
-      <section aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-3 py-2.5 sm:px-4 xl:max-h-none xl:w-[360px] xl:border-y-0 xl:border-l xl:py-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <section aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-3 py-3 sm:px-4 xl:flex xl:min-h-0 xl:w-[420px] xl:flex-col xl:overflow-hidden xl:border-y-0 xl:border-l xl:px-4 xl:py-4 2xl:w-[480px]">
+        <div className="flex flex-col gap-3 xl:min-h-0 xl:flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <ListMusic className="h-4 w-4 shrink-0 text-cyan-300" />
-            <span className="shrink-0 text-xs font-black uppercase tracking-wider text-cyan-100">Lista del show</span>
-            <span className="shrink-0 rounded bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-400">{cues.length} CUES</span>
-            {current ? (
+            <ListMusic className="h-5 w-5 shrink-0 text-cyan-300" />
+            <span className="shrink-0 text-sm font-black uppercase tracking-wider text-cyan-100">Lista del show</span>
+            <span className="shrink-0 rounded bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-300">{cues.length} CUES</span>
+            {current && (
               <span className="min-w-0 truncate text-xs text-slate-300">
                 {current.pad?.name ?? 'Audio no disponible'}
                 {current.bank && <span className="ml-1 text-slate-500">· {current.bank.name}</span>}
                 {cues.length > 0 && <span className="ml-2 whitespace-nowrap font-bold text-cyan-300">{currentCueIndex + 1}/{cues.length}</span>}
               </span>
-            ) : (
-              <span className="hidden truncate text-xs text-slate-500 sm:inline">Añade sonidos en el orden de tu presentación</span>
             )}
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-1.5">
-            <button type="button" aria-label="Cue anterior" title="Cue anterior" disabled={currentCueIndex <= 0} onClick={() => moveToCue(currentCueIndex - 1)} className="flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35 sm:min-h-10 sm:px-2">
+          <div className="grid grid-cols-3 gap-2">
+            <button type="button" aria-label="Cue anterior" title="Cue anterior" disabled={currentCueIndex <= 0} onClick={() => moveToCue(currentCueIndex - 1)} className="flex min-h-14 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
               <ChevronLeft className="h-5 w-5 shrink-0" /><span>Anterior</span>
             </button>
-            <button type="button" aria-label="Reproducir cue actual" title="Reproducir cue actual" disabled={!current || !current.pad} onClick={() => current && current.pad && onPlayCue(current.cue, currentCueIndex)} className="flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-lg bg-cyan-600 px-2 text-xs font-black text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10 sm:px-3">
+            <button type="button" aria-label="Reproducir cue actual" title="Reproducir cue actual" disabled={!current || !current.pad} onClick={() => current && current.pad && onPlayCue(current.cue, currentCueIndex)} className="flex min-h-14 min-w-0 items-center justify-center gap-1 rounded-lg bg-cyan-600 px-2 text-xs font-black text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40">
               <Play className="h-4 w-4 shrink-0 fill-current" /><span>Reproducir</span>
             </button>
-            <button type="button" aria-label="Cue siguiente" title="Cue siguiente" disabled={currentCueIndex >= cues.length - 1} onClick={() => moveToCue(currentCueIndex + 1)} className="flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35 sm:min-h-10 sm:px-2">
+            <button type="button" aria-label="Cue siguiente" title="Cue siguiente" disabled={currentCueIndex >= cues.length - 1} onClick={() => moveToCue(currentCueIndex + 1)} className="flex min-h-14 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
               <span>Siguiente</span><ChevronRight className="h-5 w-5 shrink-0" />
             </button>
-            <button type="button" onClick={() => setIsEditorOpen(true)} className="col-span-2 min-h-11 rounded-lg border border-cyan-800 px-3 text-xs font-bold text-cyan-200 hover:bg-cyan-950/70 sm:col-span-1 sm:ml-1 sm:min-h-10">
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setIsEditorOpen(true)} className="min-h-12 rounded-lg border border-cyan-800 px-3 text-xs font-black text-cyan-200 hover:bg-cyan-950/70">
               EDITAR LISTA
             </button>
-            <button type="button" aria-expanded={isNotesOpen} onClick={() => setIsNotesOpen((open) => !open)} className="col-span-1 flex min-h-11 items-center justify-center gap-1 rounded-lg border border-violet-800 px-2 text-xs font-bold text-violet-200 hover:bg-violet-950/50 sm:col-span-1 sm:min-h-10">
-              <FileText className="h-4 w-4" /><span>{isNotesOpen ? 'OCULTAR' : 'NOTAS'}</span>
+            <button type="button" aria-expanded={isNotesOpen} onClick={() => setIsNotesOpen((open) => !open)} className="min-h-12 rounded-lg border border-violet-800 px-3 text-xs font-black text-violet-200 hover:bg-violet-950/50 xl:hidden">
+              {isNotesOpen ? 'OCULTAR NOTAS' : 'VER NOTAS'}
             </button>
           </div>
-        </div>
-        <div className={`${isNotesOpen ? 'block' : 'hidden xl:block'} mt-2 rounded-xl border border-violet-900/70 bg-[#0b1220] p-3`}>
-            <label htmlFor="show-notes" className="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-wide text-violet-200">
+          <div className={`${isNotesOpen ? 'flex' : 'hidden xl:flex'} min-h-0 flex-col rounded-xl border border-violet-900/70 bg-[#0b1220] p-3 xl:flex-1`}>
+            <label htmlFor="show-notes" className="mb-2 flex shrink-0 items-center gap-2 text-xs font-black uppercase tracking-wide text-violet-200">
               <FileText className="h-4 w-4" /> Notas y guion de música
             </label>
             <textarea
@@ -113,9 +112,10 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
               disabled={isEditingLocked}
               placeholder="Escribe aquí el orden de la música, indicaciones, recordatorios o notas para quienes te ayudan…"
               rows={5}
-              className="w-full resize-y rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+              className="min-h-[140px] w-full flex-1 resize-y rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70 xl:min-h-0 xl:resize-none"
             />
-            <p className="mt-2 text-[11px] text-slate-500">{isEditingLocked ? 'Desbloquea la edición para cambiar estas notas.' : 'Se guardan automáticamente con este show y quedan disponibles sin conexión.'}</p>
+            <p className="mt-2 shrink-0 text-[11px] leading-5 text-slate-500">{isEditingLocked ? 'Desbloquea la edición para cambiar estas notas.' : 'Se guardan automáticamente con este show y quedan disponibles sin conexión.'}</p>
+          </div>
         </div>
       </section>
 
