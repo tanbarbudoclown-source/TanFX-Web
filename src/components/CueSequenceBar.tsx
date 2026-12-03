@@ -67,7 +67,7 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
 
   return (
     <>
-      <section aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-3 py-3 sm:px-4 xl:flex xl:min-h-0 xl:w-[420px] xl:flex-col xl:overflow-hidden xl:border-y-0 xl:border-l xl:px-4 xl:py-4 2xl:w-[480px]">
+      <section aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-3 py-3 sm:px-4 xl:max-h-none xl:flex xl:min-h-0 xl:w-[420px] xl:flex-col xl:overflow-hidden xl:border-y-0 xl:border-l xl:px-4 xl:py-4 2xl:w-[480px]">
         <div className="flex flex-col gap-3 xl:min-h-0 xl:flex-1">
           <div className="flex min-w-0 items-center gap-2">
             <ListMusic className="h-5 w-5 shrink-0 text-cyan-300" />
@@ -111,8 +111,8 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
               onChange={(event) => onNotesChange(event.target.value)}
               disabled={isEditingLocked}
               placeholder="Escribe aquí el orden de la música, indicaciones, recordatorios o notas para quienes te ayudan…"
-              rows={5}
-              className="min-h-[140px] w-full flex-1 resize-y rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70 xl:min-h-0 xl:resize-none"
+              rows={12}
+              className="min-h-[240px] w-full flex-1 resize-y rounded-lg border border-slate-700 bg-slate-950 px-4 py-4 text-base leading-7 text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70 xl:min-h-[300px]"
             />
             <p className="mt-2 shrink-0 text-[11px] leading-5 text-slate-500">{isEditingLocked ? 'Desbloquea la edición para cambiar estas notas.' : 'Se guardan automáticamente con este show y quedan disponibles sin conexión.'}</p>
           </div>
