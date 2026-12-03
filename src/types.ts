@@ -63,6 +63,7 @@ export interface Show {
   activeBankId: string;
   bgm: BgmConfig;
   cues?: ShowCue[];
+  notes?: string;
   masterVolume: number;
   createdAt: number;
   updatedAt: number;
