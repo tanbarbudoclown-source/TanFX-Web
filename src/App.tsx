@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Show, Bank, SoundPad, PadPlaybackStatus, BgmPlaybackStatus } from './types';
+import { Show, ShowCue, Bank, SoundPad, PadPlaybackStatus, BgmPlaybackStatus } from './types';
 import { storage, createEmptyBank, createDefaultShow, withBgmDefaults } from './services/storage';
 import { audioEngine } from './services/audioEngine';
 import { Header } from './components/Header';
@@ -12,6 +12,7 @@ import { AboutModal } from './components/AboutModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { NameAudioModal } from './components/NameAudioModal';
 import { PadContextMenu } from './components/PadContextMenu';
+import { CueSequenceBar } from './components/CueSequenceBar';
 
 // 24 Keys mapped across rows 1..4
 const KEY_MAP: Record<string, number> = {
@@ -27,6 +28,7 @@ export default function App() {
   const [shows, setShows] = useState<Show[]>([]);
   const [activeShowId, setActiveShowId] = useState<string>('');
   const [activeBankId, setActiveBankId] = useState<string>('');
+  const [currentCueIndex, setCurrentCueIndex] = useState(-1);
   const activeShowIdRef = useRef('');
   const showSelectionGeneration = useRef(0);
 
@@ -79,6 +81,7 @@ export default function App() {
     activeShowIdRef.current = show.id;
     audioEngine.stopAll();
     setActiveShowId(show.id);
+    setCurrentCueIndex(-1);
     setActiveBankId(show.activeBankId || show.banks[0]?.id || '');
     setSelectedPadForSettings(null);
     setPendingAudioLoad(null);
@@ -152,6 +155,21 @@ export default function App() {
       });
     });
   }, [activeShowId]);
+
+  const handleCueSequenceChange = (cues: ShowCue[]) => {
+    updateCurrentShow((show) => ({ ...show, cues }));
+    setCurrentCueIndex(cues.length ? Math.min(currentCueIndex, cues.length - 1) : -1);
+  };
+
+  const handlePlayCue = (cue: ShowCue, index: number) => {
+    const bank = currentShow?.banks.find((item) => item.id === cue.bankId);
+    const pad = bank?.pads.find((item) => item.id === cue.padId);
+    if (!bank || !pad?.fileId) return;
+    setCurrentCueIndex(index);
+    setActiveBankId(bank.id);
+    updateCurrentShow((show) => ({ ...show, activeBankId: bank.id }));
+    audioEngine.triggerPad(pad, bank.id).catch(console.error);
+  };
 
   // Master Volume Handler
   const handleMasterVolumeChange = (vol: number) => {
@@ -724,6 +742,16 @@ export default function App() {
           performanceMode={performanceMode}
         />
       </main>
+
+      <CueSequenceBar
+        banks={currentShow.banks}
+        cues={currentShow.cues ?? []}
+        currentCueIndex={currentCueIndex}
+        isEditingLocked={isEditingLocked || performanceMode}
+        onChange={handleCueSequenceChange}
+        onPlayCue={handlePlayCue}
+        onSelectCue={setCurrentCueIndex}
+      />
 
       {/* HIDDEN FILE INPUT FOR CONTEXT MENU CAMBIAR AUDIO */}
       <input
