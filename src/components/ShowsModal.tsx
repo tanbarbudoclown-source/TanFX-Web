@@ -14,6 +14,8 @@ interface ShowsModalProps {
   onDeleteShow: (showId: string) => void;
   onExportShow: (show: Show) => void;
   onImportShow: (file: File) => void;
+  onExportBackup: () => void;
+  onImportBackup: (file: File) => void;
 }
 
 export const ShowsModal: React.FC<ShowsModalProps> = ({
@@ -27,11 +29,14 @@ export const ShowsModal: React.FC<ShowsModalProps> = ({
   onDeleteShow,
   onExportShow,
   onImportShow,
+  onExportBackup,
+  onImportBackup,
 }) => {
   const [newShowName, setNewShowName] = useState('');
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const backupInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleCreate = (nameToUse?: string) => {
     const finalName = (nameToUse || newShowName).trim();
@@ -67,6 +72,17 @@ export const ShowsModal: React.FC<ShowsModalProps> = ({
           type="file"
           accept=".json,application/json"
           onChange={handleImportFile}
+          className="hidden"
+        />
+        <input
+          ref={backupInputRef}
+          type="file"
+          accept=".json,application/json"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) onImportBackup(file);
+          }}
           className="hidden"
         />
 
@@ -139,13 +155,31 @@ export const ShowsModal: React.FC<ShowsModalProps> = ({
 
           {/* SHOWS LIST */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-400 font-bold uppercase tracking-wider px-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-bold uppercase tracking-wider px-1">
               <span>Shows Guardados ({shows.length})</span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onExportBackup}
+                  className="flex min-h-10 items-center gap-1.5 rounded-lg border border-cyan-900 px-3 text-cyan-300 hover:bg-cyan-950/50 transition"
+                  title="Descargar copia de seguridad de todos los shows y audios"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Copia completa</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => backupInputRef.current?.click()}
+                  className="flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-700 px-3 text-slate-300 hover:bg-slate-800 transition"
+                  title="Restaurar shows y audios desde una copia completa"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>Restaurar copia</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-1 text-cyan-400 hover:text-cyan-300 transition"
+                  className="flex min-h-10 items-center gap-1.5 text-cyan-400 hover:text-cyan-300 transition"
                   title="Importar show desde archivo JSON"
                 >
                   <Upload className="w-3.5 h-3.5" />
