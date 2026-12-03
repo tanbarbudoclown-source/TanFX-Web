@@ -62,32 +62,33 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
 
   return (
     <>
-      <section aria-label="Guion de sonidos" className="shrink-0 border-y border-cyan-900/60 bg-[#101827] px-3 py-2 sm:px-4">
-        <div className="flex min-h-10 flex-wrap items-center justify-between gap-2">
+      <section aria-label="Guion de sonidos" className="shrink-0 border-y border-cyan-900/60 bg-[#101827] px-3 py-2.5 sm:px-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2">
             <ListMusic className="h-4 w-4 shrink-0 text-cyan-300" />
-            <span className="text-xs font-black uppercase tracking-wider text-cyan-100">Guion del show</span>
-            <span className="rounded bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-400">{cues.length} CUES</span>
-            {current && (
-              <span className="truncate text-xs text-slate-300">
+            <span className="shrink-0 text-xs font-black uppercase tracking-wider text-cyan-100">Guion del show</span>
+            <span className="shrink-0 rounded bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-400">{cues.length} CUES</span>
+            {current ? (
+              <span className="min-w-0 truncate text-xs text-slate-300">
                 {current.pad?.name ?? 'Audio no disponible'}
                 {current.bank && <span className="ml-1 text-slate-500">· {current.bank.name}</span>}
-                {cues.length > 0 && <span className="ml-2 text-cyan-300">{currentCueIndex + 1}/{cues.length}</span>}
+                {cues.length > 0 && <span className="ml-2 whitespace-nowrap font-bold text-cyan-300">{currentCueIndex + 1}/{cues.length}</span>}
               </span>
+            ) : (
+              <span className="hidden truncate text-xs text-slate-500 sm:inline">Añade sonidos en el orden de tu presentación</span>
             )}
-            {!current && cues.length === 0 && <span className="hidden text-xs text-slate-500 sm:inline">Añade sonidos en el orden de tu presentación</span>}
           </div>
-          <div className="flex items-center gap-1.5">
-            <button type="button" aria-label="Cue anterior" title="Cue anterior" disabled={currentCueIndex <= 0} onClick={() => moveToCue(currentCueIndex - 1)} className="rounded-lg border border-slate-700 p-2 text-slate-200 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
-              <ChevronLeft className="h-4 w-4" />
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-1.5">
+            <button type="button" aria-label="Cue anterior" title="Cue anterior" disabled={currentCueIndex <= 0} onClick={() => moveToCue(currentCueIndex - 1)} className="flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35 sm:min-h-10 sm:px-2">
+              <ChevronLeft className="h-5 w-5 shrink-0" /><span>Anterior</span>
             </button>
-            <button type="button" aria-label="Reproducir cue actual" title="Reproducir cue actual" disabled={!current || !current.pad} onClick={() => current && current.pad && onPlayCue(current.cue, currentCueIndex)} className="flex items-center gap-1 rounded-lg bg-cyan-600 px-3 py-2 text-xs font-black text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40">
-              <Play className="h-3.5 w-3.5 fill-current" /> <span className="hidden sm:inline">REPRODUCIR</span>
+            <button type="button" aria-label="Reproducir cue actual" title="Reproducir cue actual" disabled={!current || !current.pad} onClick={() => current && current.pad && onPlayCue(current.cue, currentCueIndex)} className="flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-lg bg-cyan-600 px-2 text-xs font-black text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10 sm:px-3">
+              <Play className="h-4 w-4 shrink-0 fill-current" /><span>Reproducir</span>
             </button>
-            <button type="button" aria-label="Cue siguiente" title="Cue siguiente" disabled={currentCueIndex >= cues.length - 1} onClick={() => moveToCue(currentCueIndex + 1)} className="rounded-lg border border-slate-700 p-2 text-slate-200 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35">
-              <ChevronRight className="h-4 w-4" />
+            <button type="button" aria-label="Cue siguiente" title="Cue siguiente" disabled={currentCueIndex >= cues.length - 1} onClick={() => moveToCue(currentCueIndex + 1)} className="flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-lg border border-slate-700 px-2 text-xs font-bold text-slate-100 hover:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-35 sm:min-h-10 sm:px-2">
+              <span>Siguiente</span><ChevronRight className="h-5 w-5 shrink-0" />
             </button>
-            <button type="button" onClick={() => setIsEditorOpen(true)} className="ml-1 rounded-lg border border-cyan-800 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-950/70">
+            <button type="button" onClick={() => setIsEditorOpen(true)} className="col-span-3 min-h-11 rounded-lg border border-cyan-800 px-3 text-xs font-bold text-cyan-200 hover:bg-cyan-950/70 sm:col-span-1 sm:ml-1 sm:min-h-10">
               EDITAR GUION
             </button>
           </div>
