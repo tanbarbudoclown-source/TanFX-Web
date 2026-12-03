@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Show, ShowCue, Bank, SoundPad, PadPlaybackStatus, BgmPlaybackStatus } from './types';
 import { storage, createEmptyBank, createDefaultShow, withBgmDefaults } from './services/storage';
 import { audioEngine } from './services/audioEngine';
+import { createFullBackup, restoreFullBackup } from './services/backup';
 import { Header } from './components/Header';
 import { BankBar } from './components/BankBar';
 import { PadGrid } from './components/PadGrid';
@@ -587,6 +588,38 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const handleExportBackup = async () => {
+    try {
+      const backup = await createFullBackup(shows);
+      const url = URL.createObjectURL(backup);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `tan-fx-copia-completa-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Error creating full backup:', err);
+      alert('No se pudo crear la copia completa. Revisa el espacio disponible e inténtalo de nuevo.');
+    }
+  };
+
+  const handleImportBackup = async (file: File) => {
+    try {
+      const restoredShows = await restoreFullBackup(file, shows);
+      if (!restoredShows.length) {
+        alert('La copia no contiene shows para restaurar.');
+        return;
+      }
+      setShows((previous) => [...previous, ...restoredShows]);
+      selectShow(restoredShows[0]);
+      setIsShowsModalOpen(false);
+      alert(`Copia restaurada: ${restoredShows.length} show(s) agregados con sus audios.`);
+    } catch (err) {
+      console.error('Error restoring full backup:', err);
+      alert(err instanceof Error ? err.message : 'No se pudo restaurar la copia de seguridad.');
+    }
+  };
+
   const handleImportShow = async (file: File) => {
     try {
       const text = await file.text();
@@ -851,6 +884,8 @@ export default function App() {
           onDeleteShow={handleDeleteShow}
           onExportShow={handleExportShow}
           onImportShow={handleImportShow}
+          onExportBackup={handleExportBackup}
+          onImportBackup={handleImportBackup}
         />
       )}
 
