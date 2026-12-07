@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Disc3, Headphones, Music2, Pause, Play, RotateCcw, SkipBack, Square, Upload, Volume2 } from 'lucide-react';
+import { Disc3, Headphones, ListMusic, Music2, Pause, Play, RotateCcw, SkipBack, Square, Upload, Volume2, X } from 'lucide-react';
 import { audioEngine } from '../services/audioEngine';
 import { storage } from '../services/storage';
 
 type DeckId = 'A' | 'B';
 interface SavedTrack { fileId: string; fileName: string; duration: number }
+interface QueueTrack extends SavedTrack { queueId: string }
+interface QueueLoadRequest extends QueueTrack { requestId: string }
 interface DeckTrack extends SavedTrack { url: string }
 interface DeckStatus { hasTrack: boolean; isPlaying: boolean; fileName: string }
 interface DeckPanelProps {
@@ -13,6 +15,8 @@ interface DeckPanelProps {
   masterVolume: number;
   crossfadeGain: number;
   deckVolume: number;
+  loadRequest?: QueueLoadRequest;
+  onQueueLoadResult: (requestId: string, queueId: string, success: boolean) => void;
   onStatusChange: (deckId: DeckId, status: DeckStatus) => void;
 }
 
@@ -22,7 +26,7 @@ const formatTime = (seconds: number) => {
   return Math.floor(whole / 60).toString().padStart(2, '0') + ':' + (whole % 60).toString().padStart(2, '0');
 };
 
-const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume, crossfadeGain, deckVolume, onStatusChange }) => {
+const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume, crossfadeGain, deckVolume, loadRequest, onQueueLoadResult, onStatusChange }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -95,6 +99,48 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
       if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     };
   }, [storageKey]);
+
+  useEffect(() => {
+    if (!loadRequest) return;
+    let cancelled = false;
+    const loadQueuedTrack = async () => {
+      setIsLoading(true);
+      setError('');
+      try {
+        const stored = await storage.getAudioBlob(loadRequest.fileId);
+        if (!stored) throw new Error('No se encontró el audio guardado.');
+        if (cancelled) return;
+        const url = URL.createObjectURL(stored.blob);
+        if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = url;
+        const nextTrack: DeckTrack = {
+          fileId: loadRequest.fileId,
+          fileName: loadRequest.fileName,
+          duration: stored.duration || loadRequest.duration,
+          url,
+        };
+        localStorage.setItem(storageKey, JSON.stringify({
+          fileId: nextTrack.fileId,
+          fileName: nextTrack.fileName,
+          duration: nextTrack.duration,
+        } as SavedTrack));
+        setTrack(nextTrack);
+        setDuration(nextTrack.duration);
+        setCurrentTime(0);
+        onQueueLoadResult(loadRequest.requestId, loadRequest.queueId, true);
+      } catch (loadError) {
+        console.error('Could not load queued DJ track:', loadError);
+        if (!cancelled) {
+          setError('No se pudo cargar la pista de la cola. Vuelve a intentarlo.');
+          onQueueLoadResult(loadRequest.requestId, loadRequest.queueId, false);
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+    void loadQueuedTrack();
+    return () => { cancelled = true; };
+  }, [loadRequest?.requestId, onQueueLoadResult, storageKey]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -331,6 +377,12 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
   const [crossfader, setCrossfader] = useState(0);
   const [deckVolumeA, setDeckVolumeA] = useState(0.85);
   const [deckVolumeB, setDeckVolumeB] = useState(0.85);
+  const [queue, setQueue] = useState<QueueTrack[]>([]);
+  const [queueLoading, setQueueLoading] = useState(false);
+  const [queueLoadPending, setQueueLoadPending] = useState(false);
+  const [loadRequests, setLoadRequests] = useState<Partial<Record<DeckId, QueueLoadRequest>>>({});
+  const queueInputRef = useRef<HTMLInputElement | null>(null);
+  const queueStorageKey = 'tan-fx-dj:' + showId + ':queue';
   const [deckStatuses, setDeckStatuses] = useState<Record<DeckId, DeckStatus>>({
     A: { hasTrack: false, isPlaying: false, fileName: '' },
     B: { hasTrack: false, isPlaying: false, fileName: '' },
@@ -340,11 +392,95 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
     setDeckStatuses((previous) => ({ ...previous, [deckId]: status }));
   }, []);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(queueStorageKey);
+      const parsed: unknown = saved ? JSON.parse(saved) : [];
+      setQueue(Array.isArray(parsed) ? parsed.filter((item): item is QueueTrack =>
+        Boolean(item && typeof item === 'object' && 'queueId' in item && 'fileId' in item && 'fileName' in item)
+      ) : []);
+    } catch (restoreError) {
+      console.error('Could not restore DJ track queue:', restoreError);
+      setQueue([]);
+    }
+    setLoadRequests({});
+    setQueueLoadPending(false);
+  }, [queueStorageKey]);
+
+  const updateQueue = (updater: (previous: QueueTrack[]) => QueueTrack[]) => {
+    setQueue((previous) => {
+      const next = updater(previous);
+      try {
+        localStorage.setItem(queueStorageKey, JSON.stringify(next));
+      } catch (saveError) {
+        console.error('Could not save DJ track queue:', saveError);
+      }
+      return next;
+    });
+  };
+
+  const handleQueueFiles = async (files: FileList | null) => {
+    const selected = files ? Array.from(files) : [];
+    if (!selected.length) return;
+    setQueueLoading(true);
+    try {
+      const additions: QueueTrack[] = [];
+      for (const file of selected) {
+        const registered = await audioEngine.registerFile(file);
+        additions.push({
+          queueId: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+          fileId: registered.fileId,
+          fileName: file.name,
+          duration: registered.duration,
+        });
+      }
+      updateQueue((previous) => [...previous, ...additions]);
+    } catch (queueError) {
+      console.error('Could not add DJ queue files:', queueError);
+    } finally {
+      setQueueLoading(false);
+      if (queueInputRef.current) queueInputRef.current.value = '';
+    }
+  };
+
+  const handleQueueLoadResult = React.useCallback((requestId: string, queueId: string, success: boolean) => {
+    setLoadRequests((previous) => {
+      const next = { ...previous };
+      (['A', 'B'] as DeckId[]).forEach((deckId) => {
+        if (next[deckId]?.requestId === requestId) delete next[deckId];
+      });
+      return next;
+    });
+    setQueueLoadPending(false);
+    if (success) {
+      setQueue((previous) => {
+        const next = previous.filter((item) => item.queueId !== queueId);
+        try {
+          localStorage.setItem(queueStorageKey, JSON.stringify(next));
+        } catch (saveError) {
+          console.error('Could not save DJ track queue:', saveError);
+        }
+        return next;
+      });
+    }
+  }, [queueStorageKey]);
+
   const normalized = (crossfader + 100) / 200;
   const gainA = Math.cos(normalized * Math.PI / 2);
   const gainB = Math.sin(normalized * Math.PI / 2);
-  const nextDeck: DeckId = deckStatuses.A.isPlaying ? 'B' : 'A';
-  const nextTrack = deckStatuses[nextDeck];
+  const availableDeck: DeckId | null = !deckStatuses.A.hasTrack ? 'A' : !deckStatuses.B.hasTrack ? 'B' : null;
+  const nextDeck: DeckId = availableDeck ?? (deckStatuses.A.isPlaying ? 'B' : 'A');
+  const nextTrackName = queue[0]?.fileName || deckStatuses[nextDeck].fileName;
+  const loadNextFromQueue = () => {
+    if (!queue[0] || !availableDeck || queueLoadPending) return;
+    const queued = queue[0];
+    const requestId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    setQueueLoadPending(true);
+    setLoadRequests((previous) => ({
+      ...previous,
+      [availableDeck]: { ...queued, requestId },
+    }));
+  };
 
   return (
     <main className="flex min-h-0 flex-1 flex-col overflow-auto bg-[#090c12] p-3 sm:p-5">
@@ -364,10 +500,19 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
           </div>
         </div>
 
-        <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-2">
-          <div className="order-2 min-w-0 xl:order-first"><DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} onStatusChange={handleStatusChange} /></div>
+        <input
+          ref={queueInputRef}
+          type="file"
+          accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac"
+          multiple
+          className="hidden"
+          onChange={(event) => void handleQueueFiles(event.target.files)}
+        />
 
-          <div className="order-3 min-w-0 xl:order-2"><DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} onStatusChange={handleStatusChange} /></div>
+        <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-2">
+          <div className="order-2 min-w-0 xl:order-first"><DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} loadRequest={loadRequests.A} onQueueLoadResult={handleQueueLoadResult} onStatusChange={handleStatusChange} /></div>
+
+          <div className="order-3 min-w-0 xl:order-2"><DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} loadRequest={loadRequests.B} onQueueLoadResult={handleQueueLoadResult} onStatusChange={handleStatusChange} /></div>
 
           <section className="sticky top-0 z-20 grid grid-cols-2 gap-2 rounded-2xl border border-slate-700 bg-[#111722]/95 p-2 shadow-xl backdrop-blur sm:grid-cols-[minmax(0,1fr)_minmax(260px,1.25fr)_minmax(0,1fr)] sm:items-center sm:p-4 xl:static xl:order-last xl:col-span-2">
             <label className="order-1 min-w-0 rounded-xl border border-cyan-500/30 bg-cyan-950/30 p-2.5 sm:p-3">
@@ -401,6 +546,10 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
                     <p className="text-[9px] text-slate-400">A ↔ B</p>
                   </div>
                 </div>
+                <button type="button" onClick={() => queueInputRef.current?.click()} disabled={queueLoading}
+                  className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-2 text-[9px] font-bold text-cyan-200 hover:bg-cyan-900/60 disabled:opacity-60">
+                  <ListMusic className="h-3.5 w-3.5" /> {queueLoading ? 'AGREGANDO' : 'COLA +'}
+                </button>
                 <button type="button" onClick={() => setCrossfader(0)} aria-label="Centrar crossfader"
                   className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2 text-[9px] font-bold text-slate-200 hover:bg-slate-700">
                   <RotateCcw className="h-3.5 w-3.5" /> CENTRAR
@@ -413,12 +562,55 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
                 />
                 <span className="mt-0.5 flex justify-between font-mono text-[9px] text-slate-400"><span className="text-cyan-300">A</span><span>CENTRO</span><span className="text-violet-300">B</span></span>
               </label>
-              <p className="mt-1 truncate text-center text-[10px] text-slate-400" title={nextTrack.fileName || 'Carga una pista en el deck libre'}>
-                Siguiente: {nextTrack.fileName || 'carga una pista en el otro deck'}
-              </p>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <p className="min-w-0 truncate text-[10px] text-slate-300" title={nextTrackName || 'Carga una pista en el deck libre'}>
+                  Siguiente: {nextTrackName || 'agrega una pista a la cola'}
+                </p>
+                {queue.length > 0 && availableDeck && (
+                  <button type="button" onClick={loadNextFromQueue} disabled={queueLoadPending}
+                    className="min-h-9 shrink-0 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-2 text-[9px] font-bold text-emerald-200 hover:bg-emerald-900/50 disabled:opacity-50">
+                    {queueLoadPending ? 'CARGANDO…' : 'A DECK ' + availableDeck}
+                  </button>
+                )}
+              </div>
             </div>
           </section>
         </div>
+
+        <section className="rounded-2xl border border-slate-700 bg-[#111722] p-3 shadow-lg sm:p-4" aria-label="Cola de pistas">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <ListMusic className="h-5 w-5 shrink-0 text-cyan-300" />
+              <h2 className="truncate text-sm font-black tracking-widest text-white">COLA DE PISTAS</h2>
+              <span className="rounded-md bg-slate-800 px-2 py-1 text-xs font-bold text-slate-300">{queue.length}</span>
+            </div>
+            <button type="button" onClick={() => queueInputRef.current?.click()} disabled={queueLoading}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-3 text-xs font-bold text-cyan-200 hover:bg-cyan-900/50 disabled:opacity-60">
+              <Upload className="h-4 w-4" /> {queueLoading ? 'AGREGANDO…' : 'AGREGAR PISTAS'}
+            </button>
+          </div>
+          {queue.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-slate-700 px-3 py-5 text-center text-sm text-slate-400">
+              Agrega varios archivos de audio y prepara el deck siguiente cuando quieras.
+            </p>
+          ) : (
+            <ol className="space-y-2">
+              {queue.map((item, index) => (
+                <li key={item.queueId} className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-800 bg-[#090e17] px-3 py-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-800 font-mono text-xs font-bold text-cyan-200">{index + 1}</span>
+                  <Music2 className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span className="min-w-0 flex-1 truncate text-sm text-slate-200" title={item.fileName}>{item.fileName}</span>
+                  <span className="shrink-0 font-mono text-xs text-slate-400">{formatTime(item.duration)}</span>
+                  <button type="button" onClick={() => updateQueue((previous) => previous.filter((track) => track.queueId !== item.queueId))}
+                    aria-label={'Quitar ' + item.fileName + ' de la cola'}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-950/50 hover:text-red-300">
+                    <X className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
 
         <p className="flex items-center justify-center gap-2 pb-2 text-center text-[10px] text-slate-600">
           <Music2 className="h-3.5 w-3.5" />
