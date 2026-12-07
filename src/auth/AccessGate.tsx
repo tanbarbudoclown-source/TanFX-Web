@@ -82,6 +82,7 @@ function AccountScreen({ onAuth }: { onAuth: (user: User) => void }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [authRevision, setAuthRevision] = useState(0);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -339,6 +340,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
     let unsubscribeRequest: (() => void) | undefined;
     setBusy(false);
     setError('');
+    setAccessState('pending');
 
     const checkAccess = async () => {
       if (!user.emailVerified) {
@@ -395,7 +397,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
 
     void checkAccess();
     return () => { active = false; unsubscribeRequest?.(); };
-  }, [user]);
+  }, [user, authRevision]);
 
   const logout = async () => {
     if (auth) await signOut(auth);
@@ -409,6 +411,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
       await reload(auth.currentUser);
       const updatedUser = auth.currentUser;
       setUser(updatedUser);
+      setAuthRevision((revision) => revision + 1);
       if (updatedUser && !updatedUser.emailVerified) await sendEmailVerification(updatedUser);
     } catch (refreshError) {
       setError(friendlyAuthError(refreshError));
