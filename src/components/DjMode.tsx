@@ -324,9 +324,9 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
         </div>
 
         <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-2">
-          <div className="order-2 min-w-0 xl:order-first"><DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} onStatusChange={handleStatusChange} />
+          <div className="order-2 min-w-0 xl:order-first"><DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} onStatusChange={handleStatusChange} /></div>
 
-          <div className="order-3 min-w-0 xl:order-2"><DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} onStatusChange={handleStatusChange} />
+          <div className="order-3 min-w-0 xl:order-2"><DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} onStatusChange={handleStatusChange} /></div>
 
           <section className="sticky top-0 z-20 grid grid-cols-2 gap-2 rounded-2xl border border-slate-700 bg-[#111722]/95 p-2 shadow-xl backdrop-blur sm:grid-cols-[minmax(0,1fr)_minmax(260px,1.25fr)_minmax(0,1fr)] sm:items-center sm:p-4 xl:static xl:order-last xl:col-span-2">
             <label className="order-1 min-w-0 rounded-xl border border-cyan-500/30 bg-cyan-950/30 p-2.5 sm:p-3">
@@ -376,7 +376,7 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
                 Siguiente: {nextTrack.fileName || 'carga una pista en el otro deck'}
               </p>
             </div>
-          </section>>
+          </section>
         </div>
 
         <p className="flex items-center justify-center gap-2 pb-2 text-center text-[10px] text-slate-600">
