@@ -25,6 +25,33 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    let source: MediaElementAudioSourceNode | null = null;
+    let gain: GainNode | null = null;
+    try {
+      const context = audioEngine.initContext();
+      source = context.createMediaElementSource(audio);
+      gain = context.createGain();
+      source.connect(gain);
+      gain.connect(context.destination);
+      gainNodeRef.current = gain;
+      audioContextRef.current = context;
+      audio.volume = 1;
+    } catch (audioError) {
+      console.error('Could not connect DJ deck to Web Audio:', audioError);
+    }
+    return () => {
+      source?.disconnect();
+      gain?.disconnect();
+      gainNodeRef.current = null;
+      audioContextRef.current = null;
+    };
+  }, []);
   const [track, setTrack] = useState<DeckTrack | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -81,10 +108,16 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
 
   useEffect(() => {
     const audio = audioRef.current;
+    const gain = gainNodeRef.current;
+    const context = audioContextRef.current;
     if (!audio) return;
-    audio.volume = Math.max(0, Math.min(1, masterVolume * volume * crossfadeGain));
+    audio.volume = 1;
     audio.playbackRate = rate;
     (audio as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
+    if (gain && context) {
+      const nextGain = Math.max(0, Math.min(1, masterVolume * volume * crossfadeGain));
+      gain.gain.setTargetAtTime(nextGain, context.currentTime, 0.025);
+    }
   }, [masterVolume, volume, crossfadeGain, rate]);
 
   useEffect(() => {
@@ -123,6 +156,7 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
     if (!audio || !track) return;
     setError('');
     try {
+      audioEngine.initContext();
       await audio.play();
       setIsPlaying(true);
     } catch {
