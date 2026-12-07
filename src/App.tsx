@@ -14,6 +14,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { NameAudioModal } from './components/NameAudioModal';
 import { PadContextMenu } from './components/PadContextMenu';
 import { CueSequenceBar } from './components/CueSequenceBar';
+import { DjMode } from './components/DjMode';
 
 // 24 Keys mapped across rows 1..4
 const KEY_MAP: Record<string, number> = {
@@ -48,6 +49,13 @@ export default function App() {
     }
   });
   const [isBgmBarOpen, setIsBgmBarOpen] = useState<boolean>(false);
+  const [consoleMode, setConsoleMode] = useState<'pads' | 'dj'>('pads');
+
+  const changeConsoleMode = (mode: 'pads' | 'dj') => {
+    if (mode === consoleMode) return;
+    audioEngine.stopAll(true);
+    setConsoleMode(mode);
+  };
 
   // Custom Audio Naming & Context Menu (Requirements 1, 2, 3, 4, 9, 10)
   const [pendingAudioLoad, setPendingAudioLoad] = useState<{
@@ -719,6 +727,7 @@ export default function App() {
       className="flex flex-col h-screen w-screen overflow-hidden bg-[#0a0d14] text-slate-100 select-none"
     >
       {/* 1. TOP CONSOLE HEADER */}
+      {consoleMode === 'pads' ? (
       <Header
         currentShowName={currentShow.name}
         masterVolume={masterVolume}
@@ -744,7 +753,27 @@ export default function App() {
         isBgmPlaying={bgmStatus.isPlaying}
         activeSoundsCount={activeStatuses.size}
       />
+      ) : (
+        <header className="flex min-h-14 items-center justify-between border-b border-slate-800 bg-[#0e131d] px-3 py-2 sm:min-h-16 sm:px-5">
+          <div>
+            <h1 className="font-['Chakra_Petch',sans-serif] text-xl font-black tracking-widest text-white">TAN FX</h1>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-400">MODO DJ • DOS DECKS</p>
+          </div>
+          <span className="max-w-[45%] truncate rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-amber-200">{currentShow.name}</span>
+        </header>
+      )}
+      <nav aria-label="Seleccionar modo de TAN FX" className="flex shrink-0 gap-2 border-b border-slate-800 bg-[#0e131d] px-3 py-2 sm:px-5">
+        <button type="button" aria-pressed={consoleMode === 'pads'} onClick={() => changeConsoleMode('pads')}
+          className={`min-h-10 rounded-lg border px-4 text-xs font-black tracking-wider transition ${consoleMode === 'pads' ? 'border-cyan-400 bg-cyan-950/60 text-cyan-200 shadow-[0_0_14px_rgba(34,211,238,0.12)]' : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'}`}>
+          PADS DE EFECTOS
+        </button>
+        <button type="button" aria-pressed={consoleMode === 'dj'} onClick={() => changeConsoleMode('dj')}
+          className={`min-h-10 rounded-lg border px-4 text-xs font-black tracking-wider transition ${consoleMode === 'dj' ? 'border-violet-400 bg-violet-950/60 text-violet-200 shadow-[0_0_14px_rgba(167,139,250,0.12)]' : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'}`}>
+          MODO DJ
+        </button>
+      </nav>
 
+      {consoleMode === 'pads' ? (
       {/* 2. BANK NAVIGATION BAR (BANCO A, B, C, D...) */}
       <BankBar
         banks={currentShow.banks}
@@ -790,6 +819,10 @@ export default function App() {
         />
       </div>
 
+      ) : (
+        <DjMode key={currentShow.id} showId={currentShow.id} masterVolume={masterVolume} onMasterVolumeChange={handleMasterVolumeChange} />
+      )}
+
       {/* HIDDEN FILE INPUT FOR CONTEXT MENU CAMBIAR AUDIO */}
       <input
         ref={appFileInputRef}
@@ -805,6 +838,7 @@ export default function App() {
       />
 
       {/* 4. BACKGROUND MUSIC SECTION (INDEPENDENT WITH AUTO-DUCKING) */}
+      {consoleMode === 'pads' && (
       <BackgroundMusicBar
         config={currentShow.bgm}
         status={bgmStatus}
@@ -819,6 +853,7 @@ export default function App() {
         isOpen={isBgmBarOpen}
         onToggleOpen={() => setIsBgmBarOpen((prev) => !prev)}
       />
+      )}
 
       {/* 5. PAD SETTINGS MODAL */}
       {selectedPadForSettings && (
