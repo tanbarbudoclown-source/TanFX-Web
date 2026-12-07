@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, useContext } from 'react';
 import { Show, ShowCue, Bank, SoundPad, PadPlaybackStatus, BgmPlaybackStatus } from './types';
 import { storage, createEmptyBank, createDefaultShow, withBgmDefaults } from './services/storage';
 import { audioEngine } from './services/audioEngine';
@@ -26,7 +26,7 @@ const KEY_MAP: Record<string, number> = {
 
 const WELCOME_DISMISSED_KEY = 'tan-fx-welcome-dismissed';
 
-export default function App() {
+function TanFXConsole() {
   const [shows, setShows] = useState<Show[]>([]);
   const [activeShowId, setActiveShowId] = useState<string>('');
   const [activeBankId, setActiveBankId] = useState<string>('');
@@ -50,6 +50,7 @@ export default function App() {
   });
   const [isBgmBarOpen, setIsBgmBarOpen] = useState<boolean>(false);
   const [consoleMode, setConsoleMode] = useState<'pads' | 'dj'>('pads');
+  const { isAdmin, onOpenAdminPanel } = useContext(AuthUiContext);
 
   const changeConsoleMode = (mode: 'pads' | 'dj') => {
     if (mode === consoleMode) return;
@@ -770,6 +771,12 @@ export default function App() {
               <span className="truncate">{currentShow.name}</span>
             </button>
             <ConsoleModeSwitch consoleMode={consoleMode} onChange={changeConsoleMode} />
+            {isAdmin && (
+              <button type="button" onClick={onOpenAdminPanel}
+                className="min-h-9 rounded-lg border border-violet-400/50 bg-violet-950/50 px-2.5 text-[10px] font-black text-violet-200">
+                ADMIN
+              </button>
+            )}
           </div>
         </header>
       )}
@@ -941,3 +948,10 @@ export default function App() {
   );
 }
 
+export default function App() {
+  return (
+    <AccessGate>
+      <TanFXConsole />
+    </AccessGate>
+  );
+}
