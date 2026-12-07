@@ -1,6 +1,7 @@
-import React from 'react';
-import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music, Headphones } from 'lucide-react';
+import React, { useContext } from 'react';
+import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music, Headphones, ShieldCheck } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
+import { AuthUiContext } from '../auth/AccessGate';
 
 export type ConsoleMode = 'pads' | 'dj';
 
@@ -65,6 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
   isBgmPlaying,
   activeSoundsCount,
 }) => {
+  const { isAdmin, onOpenAdminPanel } = useContext(AuthUiContext);
   return (
     <header
       id="main-header"
@@ -240,6 +242,13 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* PWA INSTALL & ABOUT */}
         <div className="flex items-center gap-1 border-l border-slate-700/80 pl-2">
+          {isAdmin && (
+            <button id="btn-admin-access" onClick={onOpenAdminPanel}
+              className="flex items-center gap-1 rounded-lg border border-violet-500/50 bg-violet-950/40 px-2 py-1.5 text-[10px] font-black text-violet-200 transition hover:bg-violet-900/60"
+              title="Administrar accesos de TAN FX">
+              <ShieldCheck className="h-4 w-4" /><span className="hidden sm:inline">ADMIN</span>
+            </button>
+          )}
           <PWAInstallButton />
 
           <button
