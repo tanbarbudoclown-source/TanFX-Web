@@ -27,19 +27,25 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
   const inputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     let source: MediaElementAudioSourceNode | null = null;
+    let analyser: AnalyserNode | null = null;
     let gain: GainNode | null = null;
     try {
       const context = audioEngine.initContext();
       source = context.createMediaElementSource(audio);
+      analyser = context.createAnalyser();
+      analyser.fftSize = 256;
       gain = context.createGain();
-      source.connect(gain);
+      source.connect(analyser);
+      analyser.connect(gain);
       gain.connect(context.destination);
+      analyserRef.current = analyser;
       gainNodeRef.current = gain;
       audioContextRef.current = context;
       audio.volume = 1;
@@ -48,7 +54,9 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
     }
     return () => {
       source?.disconnect();
+      analyser?.disconnect();
       gain?.disconnect();
+      analyserRef.current = null;
       gainNodeRef.current = null;
       audioContextRef.current = null;
     };
@@ -58,6 +66,7 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [level, setLevel] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -119,6 +128,29 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
       gain.gain.setTargetAtTime(nextGain, context.currentTime, 0.025);
     }
   }, [masterVolume, deckVolume, crossfadeGain, rate]);
+
+  useEffect(() => {
+    const analyser = analyserRef.current;
+    if (!isPlaying || !analyser) {
+      setLevel(0);
+      return;
+    }
+    const samples = new Uint8Array(analyser.frequencyBinCount);
+    let frame = 0;
+    let lastUpdate = 0;
+    const measure = (now: number) => {
+      analyser.getByteFrequencyData(samples);
+      const average = samples.reduce((sum, value) => sum + value, 0) / samples.length;
+      const nextLevel = Math.min(1, (average / 255) * 2.2);
+      if (now - lastUpdate >= 80) {
+        setLevel((previous) => Math.abs(previous - nextLevel) > 0.025 ? nextLevel : previous);
+        lastUpdate = now;
+      }
+      frame = window.requestAnimationFrame(measure);
+    };
+    frame = window.requestAnimationFrame(measure);
+    return () => window.cancelAnimationFrame(frame);
+  }, [isPlaying, track]);
 
   useEffect(() => {
     onStatusChange(deckId, { hasTrack: Boolean(track), isPlaying, fileName: track?.fileName ?? '' });
@@ -235,6 +267,15 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
               <span className="truncate">{track?.fileName ?? 'Elige una pista de tu dispositivo'}</span>
             </div>
             <div className="mt-1 font-mono text-[11px] text-slate-500">{formatTime(currentTime)} / {formatTime(duration)}</div>
+            <div className="mt-2 flex items-center gap-2" aria-label={'Nivel de audio deck ' + deckId}>
+              <span className="shrink-0 text-[9px] font-bold tracking-wider text-slate-400">SEÑAL</span>
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
+                <div className={'h-full rounded-full transition-[width] duration-100 ' + (deckId === 'A' ? 'bg-gradient-to-r from-cyan-500 to-emerald-300' : 'bg-gradient-to-r from-violet-500 to-fuchsia-300')}
+                  style={{ width: Math.round(level * 100) + '%' }}
+                />
+              </div>
+              <span className="w-8 text-right font-mono text-[9px] text-slate-400">{Math.round(level * 100)}%</span>
+            </div>
           </div>
 
           <div className="flex items-center justify-center gap-2">
