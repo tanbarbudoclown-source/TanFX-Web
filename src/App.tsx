@@ -4,6 +4,7 @@ import { storage, createEmptyBank, createDefaultShow, withBgmDefaults } from './
 import { audioEngine } from './services/audioEngine';
 import { createFullBackup, restoreFullBackup } from './services/backup';
 import { ConsoleModeSwitch, Header } from './components/Header';
+import { AccessGate, AuthUiContext } from './auth/AccessGate';
 import { BankBar } from './components/BankBar';
 import { PadGrid } from './components/PadGrid';
 import { PadSettingsModal } from './components/PadSettingsModal';
