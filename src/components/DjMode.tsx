@@ -416,7 +416,7 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
 
   const startSmoothTransition = () => {
     if (!deckStatuses.A.isPlaying || !deckStatuses.B.isPlaying || transitioning) return;
-    const target: DeckId = crossfader < 0 ? 'B' : 'A';
+    const target: DeckId = crossfader <= 0 ? 'B' : 'A';
     const source: DeckId = target === 'A' ? 'B' : 'A';
     const startValue = crossfader;
     const endValue = target === 'A' ? -100 : 100;
