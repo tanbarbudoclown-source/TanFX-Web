@@ -354,7 +354,7 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="rounded-lg border border-slate-800 bg-[#0b1018] px-3 py-2">
+        <label className="rounded-lg border border-slate-800 bg-[#0b1018] px-3 py-2 sm:col-span-2">
           <span className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
             <span className="flex items-center gap-1.5"><RotateCcw className="h-3 w-3" /> Velocidad</span>
             <span className="font-mono text-cyan-300">{rate > 1 ? '+' : ''}{Math.round((rate - 1) * 100)}%</span>
@@ -581,7 +581,7 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
               <input aria-label="Volumen del deck A, desliza a la izquierda para disminuir" type="range" min="0" max="1" step="0.01" value={deckVolumeA}
                 onChange={(event) => setDeckVolumeA(Number(event.target.value))} className="mt-2 h-3 w-full accent-cyan-400"
               />
-              <span className="mt-0.5 block text-[9px] text-slate-400">← BAJAR A</span>
+              <span className="mt-0.5 flex justify-between text-[9px] text-slate-400"><span>← BAJAR A</span><span>SUBIR A →</span></span>
             </label>
 
             <label className="order-2 min-w-0 rounded-xl border border-violet-500/30 bg-violet-950/30 p-2.5 sm:order-3 sm:p-3">
@@ -592,7 +592,7 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
               <input aria-label="Volumen del deck B" type="range" min="0" max="1" step="0.01" value={deckVolumeB}
                 onChange={(event) => setDeckVolumeB(Number(event.target.value))} className="mt-2 h-3 w-full accent-violet-400"
               />
-              <span className="mt-0.5 block text-right text-[9px] text-slate-400">SUBIR B →</span>
+              <span className="mt-0.5 flex justify-between text-[9px] text-slate-400"><span>← BAJAR B</span><span>SUBIR B →</span></span>
             </label>
 
             <div className="order-3 col-span-2 rounded-xl border border-slate-700 bg-[#090e17] p-2.5 sm:order-2 sm:col-span-1 sm:p-3">
