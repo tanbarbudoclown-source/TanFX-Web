@@ -1,11 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   onAuthStateChanged,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updateProfile,
   User,
@@ -124,7 +126,7 @@ function AccountScreen({ onAuth }: { onAuth: (user: User) => void }) {
         <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-300">TAN FX</p>
         <h1 className="mt-2 text-2xl font-black">{view === 'register' ? 'Crear cuenta' : view === 'reset' ? 'Recuperar contraseña' : 'Iniciar sesión'}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-400">
-          Crea una cuenta personal. El acceso a la consola se activa cuando Tan aprueba tu solicitud.
+          Crea una cuenta con correo y contraseña o entra con Google. El acceso a la consola se activa cuando Tan aprueba tu solicitud.
         </p>
       </div>
 
@@ -164,13 +166,36 @@ function AccountScreen({ onAuth }: { onAuth: (user: User) => void }) {
         </button>
       </form>
 
+      <div className="my-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+        <span className="h-px flex-1 bg-slate-800" /><span>o</span><span className="h-px flex-1 bg-slate-800" />
+      </div>
+      <button type="button" disabled={busy} onClick={async () => {
+        if (!auth) return;
+        setBusy(true); setError('');
+        try {
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          const credential = await signInWithPopup(auth, provider);
+          onAuth(credential.user);
+        } catch (authError) {
+          const code = typeof authError === 'object' && authError !== null && 'code' in authError
+            ? String((authError as { code?: unknown }).code) : '';
+          if (code !== 'auth/popup-closed-by-user') setError(friendlyAuthError(authError));
+        } finally {
+          setBusy(false);
+        }
+      }} className="min-h-12 w-full rounded-xl border border-slate-600 bg-slate-900 px-4 font-bold text-slate-100 transition hover:border-slate-400 disabled:opacity-50">
+        <span className="mr-2 inline-grid h-6 w-6 place-items-center rounded-full bg-white font-black text-[#4285F4]">G</span>
+        Continuar con Google
+      </button>
+
       <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-3 text-sm">
         {view !== 'login' && <button onClick={() => switchView('login')} className="text-slate-300 underline underline-offset-4">Volver al inicio de sesión</button>}
         {view === 'login' && <button onClick={() => switchView('register')} className="text-cyan-300 underline underline-offset-4">Crear cuenta</button>}
         {view === 'login' && <button onClick={() => switchView('reset')} className="text-slate-400 underline underline-offset-4">Olvidé mi contraseña</button>}
       </div>
       <p className="mt-6 border-t border-slate-800 pt-4 text-center text-xs leading-5 text-slate-500">
-        Te enviaremos un correo de verificación. Después, tu solicitud quedará pendiente hasta que sea aprobada.
+        Si creas una cuenta con correo, verifica el enlace que te enviaremos. La solicitud quedará pendiente hasta que Tan la apruebe.
       </p>
     </AccessCard>
   );
