@@ -326,6 +326,8 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
         <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-2">
           <DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} onStatusChange={handleStatusChange} />
 
+          <DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} onStatusChange={handleStatusChange} />
+
           <section className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-700 bg-gradient-to-br from-[#121a28] to-[#0b1018] p-3 shadow-xl sm:grid-cols-[minmax(0,1fr)_minmax(260px,1.25fr)_minmax(0,1fr)] sm:items-center sm:p-4 xl:col-span-2">
             <label className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-3">
               <span className="flex items-center justify-between gap-2">
@@ -378,8 +380,6 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
               <span className="mt-1 flex justify-between text-[10px] text-slate-500"><span>← BAJAR B</span><span>SUBIR B →</span></span>
             </label>
           </section>
-
-          <DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} onStatusChange={handleStatusChange} />
         </div>
 
         <p className="flex items-center justify-center gap-2 pb-2 text-center text-[10px] text-slate-600">
