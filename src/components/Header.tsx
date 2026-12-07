@@ -2,7 +2,31 @@ import React from 'react';
 import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music, Headphones } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 
+export type ConsoleMode = 'pads' | 'dj';
+
+interface ConsoleModeSwitchProps {
+  consoleMode: ConsoleMode;
+  onChange: (mode: ConsoleMode) => void;
+}
+
+export const ConsoleModeSwitch: React.FC<ConsoleModeSwitchProps> = ({ consoleMode, onChange }) => (
+  <nav aria-label="Seleccionar modo de TAN FX" className="inline-flex shrink-0 items-center rounded-lg border border-slate-700 bg-slate-950/80 p-0.5">
+    <button type="button" aria-pressed={consoleMode === 'pads'} onClick={() => onChange('pads')}
+      className={`min-h-8 rounded-md px-2 sm:px-2.5 text-[10px] sm:text-[11px] font-black tracking-wide transition ${consoleMode === 'pads' ? 'border border-cyan-400/80 bg-cyan-950/70 text-cyan-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
+      title="Mostrar pads de efectos">
+      <span className="sm:hidden">PADS</span><span className="hidden sm:inline">PADS DE EFECTOS</span>
+    </button>
+    <button type="button" aria-pressed={consoleMode === 'dj'} onClick={() => onChange('dj')}
+      className={`min-h-8 rounded-md px-2 sm:px-2.5 text-[10px] sm:text-[11px] font-black tracking-wide transition ${consoleMode === 'dj' ? 'border border-violet-400/80 bg-violet-950/70 text-violet-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
+      title="Mostrar modo DJ">
+      <span className="sm:hidden">DJ</span><span className="hidden sm:inline">MODO DJ</span>
+    </button>
+  </nav>
+);
+
 interface HeaderProps {
+  consoleMode: ConsoleMode;
+  onConsoleModeChange: (mode: ConsoleMode) => void;
   currentShowName: string;
   masterVolume: number;
   onMasterVolumeChange: (vol: number) => void;
@@ -22,6 +46,8 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  consoleMode,
+  onConsoleModeChange,
   currentShowName,
   masterVolume,
   onMasterVolumeChange,
@@ -45,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
       className="bg-[#0e131d] border-b border-slate-800 px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-lg sm:px-3 sm:py-2 sm:gap-3 select-none"
     >
       {/* BRANDING SECTION */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="flex items-baseline gap-2">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444] animate-pulse" />
@@ -72,8 +98,9 @@ export const Header: React.FC<HeaderProps> = ({
           title="Ver y cambiar shows (Mis Shows)"
         >
           <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
-          <span className="truncate max-w-[120px] sm:max-w-[160px]">{currentShowName}</span>
+          <span className="truncate max-w-[100px] sm:max-w-[160px]">{currentShowName}</span>
         </button>
+        <ConsoleModeSwitch consoleMode={consoleMode} onChange={onConsoleModeChange} />
       </div>
 
       {/* MASTER CONTROLS SECTION */}
