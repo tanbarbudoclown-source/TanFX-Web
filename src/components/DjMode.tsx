@@ -269,7 +269,7 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
             <div className="mt-1 font-mono text-[11px] text-slate-500">{formatTime(currentTime)} / {formatTime(duration)}</div>
             <div className="mt-2 flex items-center gap-2" aria-label={'Nivel de audio deck ' + deckId}>
               <span className="shrink-0 text-[9px] font-bold tracking-wider text-slate-400">SEÑAL</span>
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800" role="meter" aria-label={'Nivel de audio deck ' + deckId} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
                 <div className={'h-full rounded-full transition-[width] duration-100 ' + (deckId === 'A' ? 'bg-gradient-to-r from-cyan-500 to-emerald-300' : 'bg-gradient-to-r from-violet-500 to-fuchsia-300')}
                   style={{ width: Math.round(level * 100) + '%' }}
                 />
