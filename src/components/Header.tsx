@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
       className="bg-[#0e131d] border-b border-slate-800 px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-lg sm:px-3 sm:py-2 sm:gap-3 select-none"
     >
       {/* BRANDING SECTION */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="flex items-baseline gap-2">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444] animate-pulse" />
