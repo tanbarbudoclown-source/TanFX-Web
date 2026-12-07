@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
 import config from './firebase-config.json';
 
 const { apiKey, authDomain, projectId, appId, messagingSenderId, storageBucket } = config;
@@ -12,4 +12,15 @@ const app = firebaseConfigured
   : null;
 
 export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
+let firestore = null;
+if (app) {
+  try {
+    firestore = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    // Use the SDK default when persistent browser storage is unavailable.
+    firestore = getFirestore(app);
+  }
+}
+export const db = firestore;
