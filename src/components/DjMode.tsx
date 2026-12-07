@@ -16,6 +16,7 @@ interface DeckPanelProps {
   crossfadeGain: number;
   deckVolume: number;
   loadRequest?: QueueLoadRequest;
+  pauseRequest?: number;
   onQueueLoadResult: (requestId: string, queueId: string, success: boolean) => void;
   onStatusChange: (deckId: DeckId, status: DeckStatus) => void;
 }
@@ -26,7 +27,7 @@ const formatTime = (seconds: number) => {
   return Math.floor(whole / 60).toString().padStart(2, '0') + ':' + (whole % 60).toString().padStart(2, '0');
 };
 
-const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume, crossfadeGain, deckVolume, loadRequest, onQueueLoadResult, onStatusChange }) => {
+const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume, crossfadeGain, deckVolume, loadRequest, pauseRequest, onQueueLoadResult, onStatusChange }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -247,6 +248,10 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
     setIsPlaying(false);
   };
 
+  useEffect(() => {
+    if (pauseRequest && pauseRequest > 0) pause();
+  }, [pauseRequest]);
+
   const stop = () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -387,10 +392,53 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
     A: { hasTrack: false, isPlaying: false, fileName: '' },
     B: { hasTrack: false, isPlaying: false, fileName: '' },
   });
+  const [pauseRequests, setPauseRequests] = useState<Record<DeckId, number>>({ A: 0, B: 0 });
+  const [transitioning, setTransitioning] = useState(false);
+  const [transitionDoneFrom, setTransitionDoneFrom] = useState<DeckId | null>(null);
+  const transitionFrameRef = useRef<number | null>(null);
 
   const handleStatusChange = React.useCallback((deckId: DeckId, status: DeckStatus) => {
     setDeckStatuses((previous) => ({ ...previous, [deckId]: status }));
   }, []);
+
+  useEffect(() => () => {
+    if (transitionFrameRef.current !== null) window.cancelAnimationFrame(transitionFrameRef.current);
+  }, []);
+
+  const cancelTransition = () => {
+    if (transitionFrameRef.current !== null) {
+      window.cancelAnimationFrame(transitionFrameRef.current);
+      transitionFrameRef.current = null;
+    }
+    setTransitioning(false);
+    setTransitionDoneFrom(null);
+  };
+
+  const startSmoothTransition = () => {
+    if (!deckStatuses.A.isPlaying || !deckStatuses.B.isPlaying || transitioning) return;
+    const target: DeckId = crossfader <= 0 ? 'B' : 'A';
+    const source: DeckId = target === 'A' ? 'B' : 'A';
+    const startValue = crossfader;
+    const endValue = target === 'A' ? -100 : 100;
+    const startTime = performance.now();
+    setTransitionDoneFrom(null);
+    setTransitioning(true);
+
+    const animate = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / 5000);
+      const eased = progress * progress * (3 - 2 * progress);
+      setCrossfader(Math.round(startValue + (endValue - startValue) * eased));
+      if (progress < 1) {
+        transitionFrameRef.current = window.requestAnimationFrame(animate);
+      } else {
+        transitionFrameRef.current = null;
+        setTransitioning(false);
+        setTransitionDoneFrom(source);
+        setPauseRequests((previous) => ({ ...previous, [source]: previous[source] + 1 }));
+      }
+    };
+    transitionFrameRef.current = window.requestAnimationFrame(animate);
+  };
 
   useEffect(() => {
     try {
@@ -468,7 +516,17 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
   const normalized = (crossfader + 100) / 200;
   const gainA = Math.cos(normalized * Math.PI / 2);
   const gainB = Math.sin(normalized * Math.PI / 2);
-  const availableDeck: DeckId | null = !deckStatuses.A.hasTrack ? 'A' : !deckStatuses.B.hasTrack ? 'B' : null;
+  const availableDeck: DeckId | null = deckStatuses.A.isPlaying && deckStatuses.B.isPlaying
+    ? null
+    : !deckStatuses.A.hasTrack
+    ? 'A'
+    : !deckStatuses.B.hasTrack
+    ? 'B'
+    : deckStatuses.A.isPlaying
+    ? 'B'
+    : deckStatuses.B.isPlaying
+    ? 'A'
+    : 'A';
   const nextDeck: DeckId = availableDeck ?? (deckStatuses.A.isPlaying ? 'B' : 'A');
   const nextTrackName = queue[0]?.fileName || deckStatuses[nextDeck].fileName;
   const loadNextFromQueue = () => {
@@ -510,9 +568,9 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
         />
 
         <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-2">
-          <div className="order-2 min-w-0 xl:order-first"><DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} loadRequest={loadRequests.A} onQueueLoadResult={handleQueueLoadResult} onStatusChange={handleStatusChange} /></div>
+          <div className="order-2 min-w-0 xl:order-first"><DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} loadRequest={loadRequests.A} pauseRequest={pauseRequests.A} onQueueLoadResult={handleQueueLoadResult} onStatusChange={handleStatusChange} /></div>
 
-          <div className="order-3 min-w-0 xl:order-2"><DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} loadRequest={loadRequests.B} onQueueLoadResult={handleQueueLoadResult} onStatusChange={handleStatusChange} /></div>
+          <div className="order-3 min-w-0 xl:order-2"><DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} loadRequest={loadRequests.B} pauseRequest={pauseRequests.B} onQueueLoadResult={handleQueueLoadResult} onStatusChange={handleStatusChange} /></div>
 
           <section className="sticky top-0 z-20 grid grid-cols-2 gap-2 rounded-2xl border border-slate-700 bg-[#111722]/95 p-2 shadow-xl backdrop-blur sm:grid-cols-[minmax(0,1fr)_minmax(260px,1.25fr)_minmax(0,1fr)] sm:items-center sm:p-4 xl:static xl:order-last xl:col-span-2">
             <label className="order-1 min-w-0 rounded-xl border border-cyan-500/30 bg-cyan-950/30 p-2.5 sm:p-3">
@@ -550,7 +608,7 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
                   className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-2 text-[9px] font-bold text-cyan-200 hover:bg-cyan-900/60 disabled:opacity-60">
                   <ListMusic className="h-3.5 w-3.5" /> {queueLoading ? 'AGREGANDO' : 'COLA +'}
                 </button>
-                <button type="button" onClick={() => setCrossfader(0)} aria-label="Centrar crossfader"
+                <button type="button" onClick={() => { cancelTransition(); setCrossfader(0); }} aria-label="Centrar crossfader"
                   className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2 text-[9px] font-bold text-slate-200 hover:bg-slate-700">
                   <RotateCcw className="h-3.5 w-3.5" /> CENTRAR
                 </button>
@@ -558,10 +616,26 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
               <label className="block rounded-lg border border-slate-800 bg-black/20 px-3 py-2">
                 <span className="sr-only">Crossfader entre deck A y deck B</span>
                 <input aria-label="Crossfader entre deck A y deck B" type="range" min="-100" max="100" step="1" value={crossfader}
-                  onChange={(event) => setCrossfader(Number(event.target.value))} className="h-3 w-full accent-cyan-400"
+                  onChange={(event) => {
+                    cancelTransition();
+                    setCrossfader(Number(event.target.value));
+                  }} className="h-3 w-full accent-cyan-400"
                 />
                 <span className="mt-0.5 flex justify-between font-mono text-[9px] text-slate-400"><span className="text-cyan-300">A</span><span>CENTRO</span><span className="text-violet-300">B</span></span>
               </label>
+              <button type="button" onClick={transitioning ? cancelTransition : startSmoothTransition}
+                disabled={!transitioning && !(deckStatuses.A.isPlaying && deckStatuses.B.isPlaying)}
+                className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-3 text-[10px] font-black tracking-wide text-cyan-100 transition hover:bg-cyan-900/50 disabled:cursor-not-allowed disabled:opacity-45">
+                <Play className="h-4 w-4 fill-current" />
+                {transitioning ? 'CANCELAR TRANSICIÓN' : 'TRANSICIÓN SUAVE · 5 SEG'}
+              </button>
+              {!transitioning && !(deckStatuses.A.isPlaying && deckStatuses.B.isPlaying) && (
+                <p className="mt-1 text-center text-[9px] text-slate-400">Reproduce ambas pistas para mezclar entre ellas.</p>
+              )}
+              {transitionDoneFrom && (
+                <p className="mt-1 text-center text-[9px] font-bold text-emerald-300">Transición lista · Deck {transitionDoneFrom} pausado.</p>
+              )}
+
               <div className="mt-1 flex items-center justify-between gap-2">
                 <p className="min-w-0 truncate text-[10px] text-slate-300" title={nextTrackName || 'Carga una pista en el deck libre'}>
                   Siguiente: {nextTrackName || 'agrega una pista a la cola'}
@@ -569,7 +643,7 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
                 {queue.length > 0 && availableDeck && (
                   <button type="button" onClick={loadNextFromQueue} disabled={queueLoadPending}
                     className="min-h-9 shrink-0 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-2 text-[9px] font-bold text-emerald-200 hover:bg-emerald-900/50 disabled:opacity-50">
-                    {queueLoadPending ? 'CARGANDO…' : 'A DECK ' + availableDeck}
+                    {queueLoadPending ? 'CARGANDO…' : deckStatuses[availableDeck].hasTrack ? 'REEMPLAZAR ' + availableDeck : 'CARGAR EN ' + availableDeck}
                   </button>
                 )}
               </div>
