@@ -23,7 +23,7 @@ No hay cobro automático: la aprobación la haces tú manualmente después de re
 
 ## Compatibilidad con el almacenamiento actual
 
-Los shows, pads, archivos de audio y notas siguen guardándose localmente en el navegador o dispositivo mediante IndexedDB. La cuenta controla el acceso, pero esta primera versión no sincroniza la configuración del cliente entre celular y PC. Para trasladar sus shows, la persona puede seguir usando la opción de exportación e importación existente.
+Los shows, pads, archivos de audio y notas siguen guardándose localmente en el navegador o dispositivo mediante IndexedDB. Firebase guarda en caché el estado de acceso verificado para permitir abrir TAN FX sin conexión después del primer ingreso en línea, en navegadores compatibles. Si el acceso se revoca, el cambio se refleja cuando el dispositivo vuelva a conectarse. La cuenta controla el acceso, pero esta primera versión no sincroniza la configuración del cliente entre celular y PC. Para trasladar sus shows, la persona puede seguir usando la opción de exportación e importación existente.
 
 ## Límite del acceso web
 
