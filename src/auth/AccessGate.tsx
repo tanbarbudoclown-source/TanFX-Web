@@ -315,6 +315,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   const [adminOpen, setAdminOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [authRevision, setAuthRevision] = useState(0);
 
   useEffect(() => {
     if (!auth) return;
