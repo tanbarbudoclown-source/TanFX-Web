@@ -82,7 +82,6 @@ function AccountScreen({ onAuth }: { onAuth: (user: User) => void }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [authRevision, setAuthRevision] = useState(0);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
