@@ -441,9 +441,6 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
       {children}
       {isAdmin && (
         <>
-          <button onClick={() => setAdminOpen(true)} className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-3 z-[150] flex min-h-10 items-center gap-2 rounded-full border border-violet-400/60 bg-violet-950/95 px-3 text-xs font-black text-violet-100 shadow-lg">
-            <ShieldCheck className="h-4 w-4" /> ADMIN
-          </button>
           {adminOpen && <AdminAccessPanel onClose={() => setAdminOpen(false)} onLogout={() => void logout()} />}
         </>
       )}
