@@ -275,7 +275,7 @@ export const SoundPadButton: React.FC<SoundPadButtonProps> = ({
               e.stopPropagation();
               onRename(pad);
             }}
-            className="flex h-8 w-8 items-center justify-center rounded-md bg-black/70 text-cyan-200 transition hover:bg-cyan-900 sm:h-7 sm:w-7 sm:p-1 sm:text-slate-400 sm:hover:text-cyan-300"
+            className="flex h-11 w-11 items-center justify-center rounded-md bg-black/70 text-cyan-200 transition hover:bg-cyan-900 sm:h-7 sm:w-7 sm:p-1 sm:text-slate-400 sm:hover:text-cyan-300"
             title="Renombrar este pad"
           >
             <Edit3 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
@@ -285,7 +285,7 @@ export const SoundPadButton: React.FC<SoundPadButtonProps> = ({
               e.stopPropagation();
               onOpenSettings(pad);
             }}
-            className="flex h-8 w-8 items-center justify-center rounded-md bg-black/70 text-slate-200 transition hover:bg-black/90 sm:h-7 sm:w-7 sm:p-1 sm:text-slate-400 sm:hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-md bg-black/70 text-slate-200 transition hover:bg-black/90 sm:h-7 sm:w-7 sm:p-1 sm:text-slate-400 sm:hover:text-white"
             title="Ajustes completos (Click derecho para menú)"
           >
             <Settings className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
