@@ -12,6 +12,7 @@ interface DeckPanelProps {
   storageKey: string;
   masterVolume: number;
   crossfadeGain: number;
+  deckVolume: number;
   onStatusChange: (deckId: DeckId, status: DeckStatus) => void;
 }
 
@@ -21,7 +22,7 @@ const formatTime = (seconds: number) => {
   return Math.floor(whole / 60).toString().padStart(2, '0') + ':' + (whole % 60).toString().padStart(2, '0');
 };
 
-const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume, crossfadeGain, onStatusChange }) => {
+const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume, crossfadeGain, deckVolume, onStatusChange }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -55,7 +56,6 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
   const [track, setTrack] = useState<DeckTrack | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.85);
   const [rate, setRate] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -115,10 +115,10 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
     audio.playbackRate = rate;
     (audio as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
     if (gain && context) {
-      const nextGain = Math.max(0, Math.min(1, masterVolume * volume * crossfadeGain));
+      const nextGain = Math.max(0, Math.min(1, masterVolume * deckVolume * crossfadeGain));
       gain.gain.setTargetAtTime(nextGain, context.currentTime, 0.025);
     }
-  }, [masterVolume, volume, crossfadeGain, rate]);
+  }, [masterVolume, deckVolume, crossfadeGain, rate]);
 
   useEffect(() => {
     onStatusChange(deckId, { hasTrack: Boolean(track), isPlaying, fileName: track?.fileName ?? '' });
@@ -192,10 +192,10 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
     setCurrentTime(value);
   };
 
-  const statusClass = isPlaying ? 'bg-cyan-400 shadow-[0_0_12px_#22d3ee]' : 'bg-slate-600';
+  const statusClass = isPlaying ? (deckId === 'A' ? 'bg-cyan-400 shadow-[0_0_12px_#22d3ee]' : 'bg-violet-400 shadow-[0_0_12px_#a78bfa]') : 'bg-slate-600';
 
   return (
-    <section className="min-w-0 rounded-2xl border border-slate-700 bg-[#111722] p-3 shadow-xl sm:p-4">
+    <section className={'min-w-0 rounded-2xl border bg-gradient-to-br from-[#111722] to-[#0b1018] p-3 shadow-xl sm:p-4 ' + (deckId === 'A' ? 'border-cyan-500/40 shadow-cyan-950/20' : 'border-violet-500/40 shadow-violet-950/20')}>
       <audio ref={audioRef} preload="metadata"
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
         onLoadedMetadata={(event) => setDuration(event.currentTarget.duration || 0)}
@@ -273,16 +273,6 @@ const DeckPanel: React.FC<DeckPanelProps> = ({ deckId, storageKey, masterVolume,
           <span className="mt-1 flex justify-between text-[9px] font-mono text-slate-600"><span>-25%</span><span>100%</span><span>+25%</span></span>
         </label>
 
-        <label className="rounded-lg border border-slate-800 bg-[#0b1018] px-3 py-2">
-          <span className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            <span className="flex items-center gap-1.5"><Volume2 className="h-3 w-3" /> Volumen</span>
-            <span className="font-mono text-cyan-300">{Math.round(volume * 100)}%</span>
-          </span>
-          <input aria-label={'Volumen del deck ' + deckId} type="range" min="0" max="1" step="0.01" value={volume}
-            onChange={(event) => setVolume(Number(event.target.value))} className="mt-2 h-2 w-full accent-cyan-400"
-          />
-          <span className="mt-1 flex justify-between text-[9px] font-mono text-slate-600"><span>0%</span><span>100%</span></span>
-        </label>
       </div>
 
       {error && <p role="status" className="mt-2 text-xs text-amber-300">{error}</p>}
@@ -298,6 +288,8 @@ interface DjModeProps {
 
 export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVolumeChange }) => {
   const [crossfader, setCrossfader] = useState(0);
+  const [deckVolumeA, setDeckVolumeA] = useState(0.85);
+  const [deckVolumeB, setDeckVolumeB] = useState(0.85);
   const [deckStatuses, setDeckStatuses] = useState<Record<DeckId, DeckStatus>>({
     A: { hasTrack: false, isPlaying: false, fileName: '' },
     B: { hasTrack: false, isPlaying: false, fileName: '' },
@@ -331,39 +323,63 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
           </div>
         </div>
 
-        <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_180px_minmax(0,1fr)] xl:items-center">
-          <DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} onStatusChange={handleStatusChange} />
+        <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-2">
+          <DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} onStatusChange={handleStatusChange} />
 
-          <section className="order-last rounded-2xl border border-slate-700 bg-[#111722] p-4 xl:order-none">
-            <div className="mb-3 text-center">
-              <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full border border-violet-500/40 bg-violet-950/40 text-violet-300">
-                <Headphones className="h-5 w-5" />
-              </div>
-              <h2 className="text-xs font-black tracking-widest text-white">MEZCLADOR</h2>
-              <p className="mt-1 text-[10px] text-slate-500">Pasa el sonido de un deck al otro</p>
-            </div>
+          <DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} onStatusChange={handleStatusChange} />
 
-            <label className="block rounded-lg border border-slate-800 bg-[#0b1018] p-3">
-              <span className="mb-2 flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400"><span>Deck A</span><span>Deck B</span></span>
-              <input aria-label="Crossfader entre deck A y deck B" type="range" min="-100" max="100" step="1" value={crossfader}
-                onChange={(event) => setCrossfader(Number(event.target.value))} className="w-full accent-cyan-400"
+          <section className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-700 bg-gradient-to-br from-[#121a28] to-[#0b1018] p-3 shadow-xl sm:grid-cols-[minmax(0,1fr)_minmax(260px,1.25fr)_minmax(0,1fr)] sm:items-center sm:p-4 xl:col-span-2">
+            <label className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-3">
+              <span className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-xs font-black tracking-widest text-cyan-200"><Volume2 className="h-4 w-4" /> VOLUMEN DECK A</span>
+                <span className="rounded-md bg-cyan-400/10 px-2 py-1 font-mono text-sm font-bold text-cyan-200">{Math.round(deckVolumeA * 100)}%</span>
+              </span>
+              <input aria-label="Volumen del deck A, desliza a la izquierda para disminuir" type="range" min="0" max="1" step="0.01" value={deckVolumeA}
+                onChange={(event) => setDeckVolumeA(Number(event.target.value))} className="mt-3 h-3 w-full accent-cyan-400"
               />
-              <span className="mt-1 flex justify-between font-mono text-[9px] text-slate-600"><span>A</span><span>CENTRO</span><span>B</span></span>
+              <span className="mt-1 flex justify-between text-[10px] text-slate-500"><span>← BAJAR A</span><span>SUBIR A →</span></span>
             </label>
 
-            <button type="button" onClick={() => setCrossfader(0)}
-              className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2 text-[10px] font-bold text-slate-300 hover:bg-slate-700">
-              <RotateCcw className="h-3.5 w-3.5" /> CENTRAR MEZCLA
-            </button>
-
-            <div className="mt-3 rounded-lg bg-black/20 p-2 text-center">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Siguiente deck</p>
-              <p className="mt-1 truncate text-xs text-violet-200">{nextTrack.fileName || 'Carga una pista en el otro deck'}</p>
-              {nextTrack.hasTrack && !nextTrack.isPlaying && <p className="mt-1 text-[9px] font-bold text-emerald-400">LISTO PARA REPRODUCIR</p>}
+            <div className="rounded-xl border border-slate-700 bg-[#090e17] p-3 sm:px-4">
+              <div className="mb-3 flex items-center justify-center gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-violet-500/40 bg-violet-950/40 text-violet-300"><Headphones className="h-4 w-4" /></span>
+                <div>
+                  <h2 className="text-sm font-black tracking-widest text-white">MEZCLADOR</h2>
+                  <p className="text-[10px] text-slate-500">Control independiente de cada deck</p>
+                </div>
+              </div>
+              <label className="block rounded-lg border border-slate-800 bg-black/20 p-3">
+                <span className="mb-2 flex justify-between text-[10px] font-bold uppercase tracking-wider">
+                  <span className="text-cyan-300">Deck A</span><span className="text-violet-300">Deck B</span>
+                </span>
+                <input aria-label="Crossfader entre deck A y deck B" type="range" min="-100" max="100" step="1" value={crossfader}
+                  onChange={(event) => setCrossfader(Number(event.target.value))} className="w-full accent-cyan-400"
+                />
+                <span className="mt-1 flex justify-between font-mono text-[9px] text-slate-500"><span>A</span><span>CENTRO</span><span>B</span></span>
+              </label>
+              <p className="mt-2 text-center text-[10px] text-slate-500">Al moverlo hacia B, A baja; hacia A, B baja.</p>
+              <button type="button" onClick={() => setCrossfader(0)}
+                className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2 text-[10px] font-bold text-slate-300 hover:bg-slate-700">
+                <RotateCcw className="h-3.5 w-3.5" /> CENTRAR MEZCLA
+              </button>
+              <div className="mt-3 rounded-lg bg-violet-950/20 p-2 text-center">
+                <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Siguiente deck</p>
+                <p className="mt-1 truncate text-xs text-violet-200">{nextTrack.fileName || 'Carga una pista en el otro deck'}</p>
+                {nextTrack.hasTrack && !nextTrack.isPlaying && <p className="mt-1 text-[9px] font-bold text-emerald-400">LISTO PARA REPRODUCIR</p>}
+              </div>
             </div>
-          </section>
 
-          <DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} onStatusChange={handleStatusChange} />
+            <label className="rounded-xl border border-violet-500/30 bg-violet-950/20 p-3">
+              <span className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-xs font-black tracking-widest text-violet-200"><Volume2 className="h-4 w-4" /> VOLUMEN DECK B</span>
+                <span className="rounded-md bg-violet-400/10 px-2 py-1 font-mono text-sm font-bold text-violet-200">{Math.round(deckVolumeB * 100)}%</span>
+              </span>
+              <input aria-label="Volumen del deck B" type="range" min="0" max="1" step="0.01" value={deckVolumeB}
+                onChange={(event) => setDeckVolumeB(Number(event.target.value))} className="mt-3 h-3 w-full accent-violet-400"
+              />
+              <span className="mt-1 flex justify-between text-[10px] text-slate-500"><span>← BAJAR B</span><span>SUBIR B →</span></span>
+            </label>
+          </section>
         </div>
 
         <p className="flex items-center justify-center gap-2 pb-2 text-center text-[10px] text-slate-600">

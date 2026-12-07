@@ -10,7 +10,7 @@
     display: none;
   }
 
-  /* Keep the first 18 pads spacious and readable on phones. */
+  /* Keep all 18 phone pads available; the larger grid scrolls within its area. */
   #sound-pads-matrix > :nth-child(n + 19) {
     display: none;
   }
