@@ -774,6 +774,7 @@ export default function App() {
       </nav>
 
       {consoleMode === 'pads' ? (
+        <>
       {/* 2. BANK NAVIGATION BAR (BANCO A, B, C, D...) */}
       <BankBar
         banks={currentShow.banks}
@@ -818,7 +819,7 @@ export default function App() {
           onSelectCue={setCurrentCueIndex}
         />
       </div>
-
+        </>
       ) : (
         <DjMode key={currentShow.id} showId={currentShow.id} masterVolume={masterVolume} onMasterVolumeChange={handleMasterVolumeChange} />
       )}
