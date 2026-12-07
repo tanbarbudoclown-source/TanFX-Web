@@ -11,16 +11,16 @@ interface ConsoleModeSwitchProps {
 }
 
 export const ConsoleModeSwitch: React.FC<ConsoleModeSwitchProps> = ({ consoleMode, onChange }) => (
-  <nav aria-label="Seleccionar modo de TAN FX" className="inline-flex shrink-0 items-center rounded-lg border border-slate-700 bg-slate-950/80 p-0.5">
+  <nav aria-label="Seleccionar modo de TAN FX" className="inline-flex shrink-0 items-center rounded-xl border border-slate-700 bg-slate-950/90 p-1">
     <button type="button" aria-pressed={consoleMode === 'pads'} onClick={() => onChange('pads')}
-      className={`min-h-8 rounded-md px-2 sm:px-2.5 text-[10px] sm:text-[11px] font-black tracking-wide transition ${consoleMode === 'pads' ? 'border border-cyan-400/80 bg-cyan-950/70 text-cyan-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
+      className={`min-h-10 rounded-lg px-3 sm:px-4 text-[10px] sm:text-xs font-black tracking-wide transition ${consoleMode === 'pads' ? 'border border-cyan-400/80 bg-cyan-950/70 text-cyan-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
       title="Mostrar pads de efectos">
       <span className="sm:hidden">PADS</span><span className="hidden sm:inline">PADS DE EFECTOS</span>
     </button>
     <button type="button" aria-pressed={consoleMode === 'dj'} onClick={() => onChange('dj')}
-      className={`min-h-8 rounded-md px-2 sm:px-2.5 text-[10px] sm:text-[11px] font-black tracking-wide transition ${consoleMode === 'dj' ? 'border border-violet-400/80 bg-violet-950/70 text-violet-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
+      className={`min-h-10 rounded-lg px-3 sm:px-4 text-[10px] sm:text-xs font-black tracking-wide transition ${consoleMode === 'dj' ? 'border border-violet-400/80 bg-violet-950/70 text-violet-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
       title="Mostrar modo DJ">
-      <span className="sm:hidden">DJ</span><span className="hidden sm:inline">MODO DJ</span>
+      <span className="sm:hidden">MODO DJ</span><span className="hidden sm:inline">MODO DJ</span>
     </button>
   </nav>
 );
@@ -72,8 +72,8 @@ export const Header: React.FC<HeaderProps> = ({
       id="main-header"
       className="bg-[#0e131d] border-b border-slate-800 px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-lg sm:px-3 sm:py-2 sm:gap-3 select-none"
     >
-      {/* BRANDING SECTION */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+      {/* PRIMARY NAVIGATION: show, admin, and console modes stay together */}
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
         <div className="flex items-baseline gap-2">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444] animate-pulse" />
@@ -81,31 +81,46 @@ export const Header: React.FC<HeaderProps> = ({
               TAN FX
             </h1>
           </div>
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-cyan-400 font-mono hidden md:inline">
+          <span className="hidden text-[11px] font-semibold uppercase tracking-widest text-cyan-400 font-mono md:inline">
             Performance Soundboard
           </span>
         </div>
 
-        <div className="hidden lg:flex flex-col border-l border-slate-700/80 pl-3">
+        <div className="hidden flex-col border-l border-slate-700/80 pl-3 lg:flex">
           <span className="text-[10px] text-slate-400 uppercase tracking-wider">
             Designed by Payaso Tan Barbudo
           </span>
         </div>
 
-        {/* CURRENT SHOW BADGE */}
-        <button
-          id="btn-open-shows"
-          onClick={onOpenShows}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 border border-slate-700 hover:border-slate-500 text-xs text-amber-300 font-semibold transition"
-          title="Ver y cambiar shows (Mis Shows)"
-        >
-          <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
-          <span className="truncate max-w-[100px] sm:max-w-[160px]">{currentShowName}</span>
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            id="btn-open-shows"
+            onClick={onOpenShows}
+            className="flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:border-amber-400/60 hover:bg-slate-700 sm:px-3"
+            title="Ver y cambiar shows (Mis Shows)"
+          >
+            <FolderOpen className="h-4 w-4 shrink-0 text-amber-400" />
+            <span className="max-w-[125px] truncate sm:max-w-[180px]">{currentShowName}</span>
+          </button>
+
+          {isAdmin && (
+            <button
+              id="btn-admin-access"
+              onClick={onOpenAdminPanel}
+              className="flex min-h-10 items-center gap-1.5 rounded-lg border border-violet-500/60 bg-violet-950/50 px-2.5 py-1.5 text-[11px] font-black text-violet-200 transition hover:border-violet-300 hover:bg-violet-900/70 sm:px-3"
+              title="Administrar accesos de TAN FX"
+              aria-label="Administrar accesos de TAN FX"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0" />
+              <span>ADMIN</span>
+            </button>
+          )}
+        </div>
+
         <ConsoleModeSwitch consoleMode={consoleMode} onChange={onConsoleModeChange} />
       </div>
 
-      {/* MASTER CONTROLS SECTION */}
+            {/* MASTER CONTROLS SECTION */}
       <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 lg:gap-3">
         {/* Active sounds counter indicator */}
         {activeSoundsCount > 0 && (
@@ -242,13 +257,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* PWA INSTALL & ABOUT */}
         <div className="flex items-center gap-1 border-l border-slate-700/80 pl-2">
-          {isAdmin && (
-            <button id="btn-admin-access" onClick={onOpenAdminPanel}
-              className="flex items-center gap-1 rounded-lg border border-violet-500/50 bg-violet-950/40 px-2 py-1.5 text-[10px] font-black text-violet-200 transition hover:bg-violet-900/60"
-              title="Administrar accesos de TAN FX">
-              <ShieldCheck className="h-4 w-4" /><span className="hidden sm:inline">ADMIN</span>
-            </button>
-          )}
           <PWAInstallButton />
 
           <button
