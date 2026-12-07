@@ -124,7 +124,7 @@ export const SoundPadButton: React.FC<SoundPadButtonProps> = ({
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerCancel}
         onPointerCancel={handlePointerCancel}
-        className={`group relative flex flex-col justify-between w-full h-full p-2 rounded-xl transition-all duration-75 overflow-hidden text-left border cursor-pointer ${
+        className={`group relative flex flex-col justify-between w-full h-full p-3 sm:p-2 rounded-xl transition-all duration-75 overflow-hidden text-left border cursor-pointer ${
           !hasAudio
             ? 'bg-slate-900/40 hover:bg-slate-850/60 border-slate-800/80 hover:border-slate-600 text-slate-400'
             : isPlaying
@@ -228,7 +228,7 @@ export const SoundPadButton: React.FC<SoundPadButtonProps> = ({
           {hasAudio ? (
             <div className="flex flex-col items-center justify-center">
               <span
-                className={`font-black text-sm sm:text-base leading-snug tracking-wide line-clamp-2 px-1 ${
+                className={`font-black text-base sm:text-base leading-snug tracking-wide line-clamp-2 px-1 ${
                   isPlaying ? 'text-white drop-shadow-md' : 'text-slate-100'
                 }`}
               >
@@ -269,26 +269,26 @@ export const SoundPadButton: React.FC<SoundPadButtonProps> = ({
 
       {/* QUICK ACTIONS (RENAME & SETTINGS) WHEN NOT LOCKED/PERFORMANCE */}
       {hasAudio && !performanceMode && !isEditingLocked && (
-        <div className="absolute top-1.5 right-1.5 z-20 flex items-center gap-1 opacity-40 group-hover:opacity-100 hover:opacity-100 transition">
+        <div className="absolute top-1 right-1 z-20 flex items-center gap-1 opacity-100 sm:opacity-40 sm:group-hover:opacity-100 sm:hover:opacity-100 transition">
           <button
             onClick={(e) => {
               e.stopPropagation();
               onRename(pad);
             }}
-            className="p-1 rounded-md bg-black/60 hover:bg-cyan-900 text-slate-400 hover:text-cyan-300 transition"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-black/70 text-cyan-200 transition hover:bg-cyan-900 sm:h-7 sm:w-7 sm:p-1 sm:text-slate-400 sm:hover:text-cyan-300"
             title="Renombrar este pad"
           >
-            <Edit3 className="w-3.5 h-3.5" />
+            <Edit3 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation();
               onOpenSettings(pad);
             }}
-            className="p-1 rounded-md bg-black/60 hover:bg-black/90 text-slate-400 hover:text-white transition"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-black/70 text-slate-200 transition hover:bg-black/90 sm:h-7 sm:w-7 sm:p-1 sm:text-slate-400 sm:hover:text-white"
             title="Ajustes completos (Click derecho para menú)"
           >
-            <Settings className="w-3.5 h-3.5" />
+            <Settings className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </button>
         </div>
       )}
