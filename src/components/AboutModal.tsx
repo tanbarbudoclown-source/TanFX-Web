@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Sparkles, Keyboard, ShieldCheck, Heart } from 'lucide-react';
+import { X, Sparkles, Keyboard, ShieldCheck, Heart, Download } from 'lucide-react';
 
 const socialLinks = [
   { name: 'TikTok', url: 'https://www.tiktok.com/@payasotanbarbudo' },
@@ -77,6 +77,28 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
               </nav>
             </div>
           </div>
+
+          {/* FREE EFFECTS DOWNLOAD */}
+          <section className="flex flex-col gap-3 rounded-xl border border-cyan-500/40 bg-cyan-950/25 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-cyan-200">
+                <Download className="h-4 w-4" />
+                Efectos gratis
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-300">
+                Abre la carpeta y descarga los efectos gratuitos para tus shows.
+              </p>
+            </div>
+            <a
+              href="https://drive.google.com/drive/folders/187qN0cSkLRt1zApm4mDj73n_bFkY8-p5?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-cyan-500 focus-visible:outline-2 focus-visible:outline-cyan-300"
+            >
+              <Download className="h-4 w-4" />
+              Descargar efectos gratis
+            </a>
+          </section>
 
           {/* AUDIENCE */}
           <div className="space-y-2">
