@@ -628,15 +628,15 @@ function TanFXConsole() {
 
   const handleImportBackup = async (file: File) => {
     try {
-      const restoredShows = await restoreFullBackup(file, shows);
-      if (!restoredShows.length) {
+      const result = await restoreFullBackup(file, shows);
+      if (!result.shows.length) {
         alert('La copia no contiene shows para restaurar.');
         return;
       }
-      setShows((previous) => [...previous, ...restoredShows]);
-      selectShow(restoredShows[0]);
+      setShows((previous) => [...previous, ...result.shows]);
+      selectShow(result.shows[0]);
       setIsShowsModalOpen(false);
-      alert(`Copia restaurada: ${restoredShows.length} show(s) agregados con sus audios.`);
+      alert(`Restauración completada:\n• ${result.shows.length} show(s)\n• ${result.audioCount} audio(s)\n• Listas DJ de ${result.djShowCount} show(s)`);
     } catch (err) {
       console.error('Error restoring full backup:', err);
       alert(err instanceof Error ? err.message : 'No se pudo restaurar la copia de seguridad.');
