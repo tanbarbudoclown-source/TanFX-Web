@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { WifiOff, Wifi } from 'lucide-react';
 
-export const OfflineIndicator: React.FC = () => {
+interface OfflineIndicatorProps {
+  isOfflineAuthorized?: boolean;
+  offlineGrantExpiresAt?: number | null;
+}
+
+export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ isOfflineAuthorized = false, offlineGrantExpiresAt = null }) => {
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -38,7 +43,11 @@ export const OfflineIndicator: React.FC = () => {
       {!isOnline ? (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-950/95 border border-amber-500/80 text-amber-200 text-xs font-semibold shadow-2xl backdrop-blur animate-bounce">
           <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span>Modo Offline — TAN FX funciona 100% sin Internet.</span>
+          <span>
+            {isOfflineAuthorized && offlineGrantExpiresAt
+              ? `Sin internet · acceso aprobado hasta ${new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium' }).format(offlineGrantExpiresAt)}.`
+              : 'Sin internet · se necesita validar el acceso conectado.'}
+          </span>
         </div>
       ) : (
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/95 border border-emerald-500/80 text-emerald-200 text-xs font-semibold shadow-2xl backdrop-blur">

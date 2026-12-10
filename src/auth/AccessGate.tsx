@@ -15,7 +15,7 @@ import {
 import {
   collection,
   doc,
-  getDoc,
+  getDocFromServer,
   getDocs,
   onSnapshot,
   serverTimestamp,
@@ -24,6 +24,7 @@ import {
 } from 'firebase/firestore';
 import { ArrowLeft, Check, Clock3, LogOut, MailCheck, ShieldCheck, UserRound, UserX, X } from 'lucide-react';
 import { auth, db, firebaseConfigured } from './firebase';
+import { clearOfflineAccessGrant, readOfflineAccessGrant, saveOfflineAccessGrant } from './offlineAccess';
 
 type AccessState = 'pending' | 'approved' | 'rejected' | 'blocked' | 'error' | 'unverified' | 'admin';
 
@@ -37,11 +38,15 @@ interface AccessRequest {
 
 interface AuthUiContextValue {
   isAdmin: boolean;
+  isOfflineAuthorized: boolean;
+  offlineGrantExpiresAt: number | null;
   onOpenAdminPanel: () => void;
 }
 
 export const AuthUiContext = createContext<AuthUiContextValue>({
   isAdmin: false,
+  isOfflineAuthorized: false,
+  offlineGrantExpiresAt: null,
   onOpenAdminPanel: () => undefined,
 });
 
@@ -336,6 +341,8 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessState, setAccessState] = useState<AccessState>('error');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isOfflineAuthorized, setIsOfflineAuthorized] = useState(false);
+  const [offlineGrantExpiresAt, setOfflineGrantExpiresAt] = useState<number | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -349,6 +356,8 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
       if (!nextUser) {
         setAccessState('error');
         setIsAdmin(false);
+        setIsOfflineAuthorized(false);
+        setOfflineGrantExpiresAt(null);
         setAdminOpen(false);
       }
     });
@@ -363,9 +372,55 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
 
     let active = true;
     let unsubscribeRequest: (() => void) | undefined;
+    let unsubscribeAdmin: (() => void) | undefined;
     setBusy(false);
     setError('');
     setAccessState('pending');
+    setIsOfflineAuthorized(false);
+    setOfflineGrantExpiresAt(null);
+
+    const applyOfflineGrant = () => {
+      const grant = readOfflineAccessGrant(user.uid);
+      if (grant) {
+        if (active) {
+          setIsAdmin(grant.role === 'admin');
+          setIsOfflineAuthorized(true);
+          setOfflineGrantExpiresAt(grant.expiresAt);
+          setAccessState('approved');
+          setError('');
+        }
+        return true;
+      }
+      if (active) {
+        setIsAdmin(false);
+        setIsOfflineAuthorized(false);
+        setOfflineGrantExpiresAt(null);
+        setAccessState('error');
+        setError('No hay una autorización offline vigente. Conéctate a internet para volver a validar tu acceso. La autorización guardada dura hasta 30 días desde la última validación en línea.');
+      }
+      return false;
+    };
+
+    const applyRequestStatus = (status: unknown) => {
+      if (!active) return;
+      if (status === 'approved') {
+        saveOfflineAccessGrant(user.uid, 'member');
+        setIsAdmin(false);
+        setIsOfflineAuthorized(false);
+        setOfflineGrantExpiresAt(null);
+        setAccessState('approved');
+        setError('');
+      } else if (status === 'rejected' || status === 'blocked' || status === 'pending') {
+        clearOfflineAccessGrant(user.uid);
+        setIsAdmin(false);
+        setIsOfflineAuthorized(false);
+        setOfflineGrantExpiresAt(null);
+        setAccessState(status);
+      } else {
+        setAccessState('error');
+        setError('El estado de tu solicitud no es válido.');
+      }
+    };
 
     const checkAccess = async () => {
       if (!user.emailVerified) {
@@ -374,18 +429,37 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const adminSnapshot = await getDoc(doc(db, 'users', user.uid));
+        // Only a server-confirmed decision refreshes the 30-day offline authorization.
+        const adminRef = doc(db, 'users', user.uid);
+        const adminSnapshot = await getDocFromServer(adminRef);
         const adminData = adminSnapshot.exists() ? adminSnapshot.data() : null;
         const currentIsAdmin = adminData?.status === 'approved' && adminData?.role === 'admin';
         if (active) setIsAdmin(Boolean(currentIsAdmin));
 
         if (currentIsAdmin) {
-          if (active) setAccessState('approved');
+          saveOfflineAccessGrant(user.uid, 'admin');
+          if (active) {
+            setIsOfflineAuthorized(false);
+            setOfflineGrantExpiresAt(null);
+            setAccessState('approved');
+          }
+          unsubscribeAdmin = onSnapshot(adminRef, { includeMetadataChanges: true }, (snapshot) => {
+            if (!active || snapshot.metadata.fromCache) return;
+            const profile = snapshot.exists() ? snapshot.data() : null;
+            if (profile?.status === 'approved' && profile?.role === 'admin') {
+              saveOfflineAccessGrant(user.uid, 'admin');
+            } else {
+              clearOfflineAccessGrant(user.uid);
+              setIsAdmin(false);
+              setAccessState('blocked');
+              setError('El acceso de administración fue actualizado. Vuelve a iniciar sesión si necesitas comprobar el nuevo estado.');
+            }
+          });
           return;
         }
 
         const requestRef = doc(db, 'tanfxAccess', user.uid);
-        const existingRequest = await getDoc(requestRef);
+        const existingRequest = await getDocFromServer(requestRef);
         if (!existingRequest.exists()) {
           await setDoc(requestRef, {
             uid: user.uid,
@@ -395,25 +469,34 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
+          applyRequestStatus('pending');
+        } else {
+          applyRequestStatus(existingRequest.data().status);
         }
 
-        unsubscribeRequest = onSnapshot(requestRef, (snapshot) => {
+        unsubscribeRequest = onSnapshot(requestRef, { includeMetadataChanges: true }, (snapshot) => {
           if (!active) return;
-          const status = snapshot.exists() ? snapshot.data().status : 'pending';
-          if (status === 'approved' || status === 'rejected' || status === 'blocked' || status === 'pending') {
-            setAccessState(status);
-          } else {
-            setAccessState('error');
-            setError('El estado de tu solicitud no es válido.');
+          if (snapshot.metadata.fromCache) {
+            if (!navigator.onLine) applyOfflineGrant();
+            return;
           }
+          applyRequestStatus(snapshot.exists() ? snapshot.data().status : 'pending');
         }, () => {
-          if (active) {
+          if (!active) return;
+          if (!navigator.onLine) applyOfflineGrant();
+          else {
             setAccessState('error');
             setError('No se pudo leer tu solicitud. Revisa la conexión o contacta a Tan.');
           }
         });
-      } catch {
-        if (active) {
+      } catch (accessError) {
+        const code = typeof accessError === 'object' && accessError !== null && 'code' in accessError
+          ? String((accessError as { code?: unknown }).code)
+          : '';
+        const networkFailure = !navigator.onLine || ['unavailable', 'deadline-exceeded', 'network-request-failed'].some((part) => code.includes(part));
+        if (networkFailure) {
+          applyOfflineGrant();
+        } else if (active) {
           setAccessState('error');
           setError('No se pudo registrar o verificar tu solicitud. Revisa las reglas de Firebase.');
         }
@@ -421,7 +504,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
     };
 
     void checkAccess();
-    return () => { active = false; unsubscribeRequest?.(); };
+    return () => { active = false; unsubscribeRequest?.(); unsubscribeAdmin?.(); };
   }, [user, authRevision]);
 
   const logout = async () => {
@@ -462,7 +545,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthUiContext.Provider value={{ isAdmin, onOpenAdminPanel: () => setAdminOpen(true) }}>
+    <AuthUiContext.Provider value={{ isAdmin, isOfflineAuthorized, offlineGrantExpiresAt, onOpenAdminPanel: () => setAdminOpen(true) }}>
       {children}
       {isAdmin && (
         <>

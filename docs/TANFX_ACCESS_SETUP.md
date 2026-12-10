@@ -23,7 +23,11 @@ No hay cobro automático: la aprobación la haces tú manualmente después de re
 
 ## Compatibilidad con el almacenamiento actual
 
-Los shows, pads, archivos de audio y notas siguen guardándose localmente en el navegador o dispositivo mediante IndexedDB. Firebase guarda en caché el estado de acceso verificado para permitir abrir TAN FX sin conexión después del primer ingreso en línea, en navegadores compatibles. Si el acceso se revoca, el cambio se refleja cuando el dispositivo vuelva a conectarse. La cuenta controla el acceso, pero esta primera versión no sincroniza la configuración del cliente entre celular y PC. Para trasladar sus shows, la persona puede seguir usando la opción de exportación e importación existente.
+Los shows, pads, archivos de audio, notas y la cola DJ se guardan localmente en el dispositivo mediante IndexedDB y almacenamiento del navegador. Después de una validación aprobada en línea, TAN FX guarda una autorización local que permite volver a abrir la app sin conexión hasta por 30 días. Al reconectarse, Firebase vuelve a validar el estado; si la cuenta fue revocada, la app cierra el acceso cuando recibe esa actualización.
+
+La autorización offline es una facilidad para el uso en vivo, no un mecanismo inviolable contra manipulación del navegador. La persona necesita internet para el primer ingreso y para renovar el plazo. Si borra los datos del navegador o cambia de dispositivo, deberá conectarse e iniciar sesión otra vez. Esta versión tampoco sincroniza shows, notas ni archivos entre celular y PC; para trasladarlos se puede usar la opción de exportación e importación.
+
+La salida Bluetooth puede seleccionarse en navegadores compatibles. Si el dispositivo elegido se desconecta, TAN FX intenta volver a la salida predeterminada y muestra cómo seleccionarlo de nuevo. Los dispositivos móviles que no permiten elegir salida desde el navegador requieren seleccionar el parlante en los controles de audio del sistema.
 
 ## Límite del acceso web
 
