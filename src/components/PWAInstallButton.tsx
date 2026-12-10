@@ -52,7 +52,7 @@ export const PWAInstallButton: React.FC = () => {
         <span className="font-['Chakra_Petch',sans-serif] tracking-wider">INSTALAR APP</span>
       </button>
 
-      {/* WINDOWS / CHROME / EDGE INSTALLATION GUIDE MODAL */}
+      {/* DESKTOP CHROME / EDGE INSTALLATION GUIDE MODAL */}
       {showWindowsGuide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none">
           <div
@@ -63,7 +63,7 @@ export const PWAInstallButton: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Monitor className="w-5 h-5 text-cyan-400" />
                 <h3 className="font-bold text-base text-white font-['Chakra_Petch',sans-serif]">
-                  Instalar TAN FX en Windows
+                  Instalar TAN FX en computadora
                 </h3>
               </div>
               <button
@@ -76,21 +76,21 @@ export const PWAInstallButton: React.FC = () => {
 
             <div className="text-xs text-slate-300 space-y-3 leading-relaxed">
               <p className="text-slate-200">
-                TAN FX está optimizada para funcionar como una aplicación de escritorio nativa e independiente en Windows a través de <strong>Microsoft Edge</strong> o <strong>Google Chrome</strong>:
+                Puedes instalar TAN FX en <strong>Windows o Mac</strong> desde <strong>Microsoft Edge</strong> o <strong>Google Chrome</strong>:
               </p>
 
               <div className="p-3 bg-slate-900/90 rounded-xl border border-slate-800 space-y-2">
                 <div className="flex items-start gap-2">
                   <span className="font-mono font-bold text-cyan-400 bg-black/50 px-1.5 py-0.5 rounded text-[11px]">1</span>
-                  <span>En la barra de direcciones de Edge o Chrome, busca el ícono de instalación <strong className="text-white">(computadora con flecha 📥 o signo +)</strong> en la esquina derecha.</span>
+                  <span>En la barra de direcciones, busca el ícono de instalación <strong className="text-white">(computadora con flecha o signo +)</strong>.</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <span className="font-mono font-bold text-cyan-400 bg-black/50 px-1.5 py-0.5 rounded text-[11px]">2</span>
-                  <span>O haz clic en el menú del navegador <strong>(••• o ⋮)</strong> &gt; <strong>«Aplicaciones»</strong> &gt; <strong>«Instalar TAN FX»</strong>.</span>
+                  <span>Si no aparece, abre el menú <strong>(••• o ⋮)</strong> y elige <strong>«Instalar TAN FX»</strong> o la opción de instalar esta página como aplicación. El nombre puede variar según el navegador.</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <span className="font-mono font-bold text-cyan-400 bg-black/50 px-1.5 py-0.5 rounded text-[11px]">3</span>
-                  <span>Selecciona anclar a la <strong>Barra de Tareas</strong> y al <strong>Menú Inicio</strong> para iniciarla en cualquier show sin abrir el navegador.</span>
+                  <span>Confirma la instalación. Luego podrás abrirla desde el acceso directo que agrega tu computadora.</span>
                 </div>
               </div>
 
@@ -142,7 +142,7 @@ export const PWAInstallButton: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-cyan-400" />
-                <h3 className="font-bold text-base text-white">Instalar en iPad / iPhone</h3>
+                  <h3 className="font-bold text-base text-white">Instalar en iPhone / iPad</h3>
               </div>
               <button
                 onClick={() => setShowIOSGuide(false)}
@@ -152,9 +152,9 @@ export const PWAInstallButton: React.FC = () => {
               </button>
             </div>
             <div className="text-xs text-slate-300 space-y-2">
-              <p>1. Pulsa el botón <strong>Compartir</strong> (ícono de caja con flecha arriba) en Safari.</p>
-              <p>2. Selecciona <strong>«Agregar a pantalla de inicio»</strong>.</p>
-              <p>3. Abre TAN FX a pantalla completa.</p>
+              <p>1. Abre TAN FX en <strong>Safari</strong> y pulsa <strong>Compartir</strong> (cuadro con flecha hacia arriba).</p>
+              <p>2. Busca <strong>«Agregar a pantalla de inicio»</strong>. En iPad, puede estar dentro de <strong>«Ver más»</strong>.</p>
+              <p>3. En iPad, activa <strong>«Abrir como app web»</strong> si aparece y pulsa <strong>Agregar</strong>. Luego inicia TAN FX desde el ícono.</p>
             </div>
             <button
               onClick={() => setShowIOSGuide(false)}

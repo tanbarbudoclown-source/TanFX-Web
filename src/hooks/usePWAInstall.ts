@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { detectPwaPlatform } from '../services/pwaPlatform';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -19,10 +20,13 @@ export function usePWAInstall() {
     setIsInstalled(isStandalone);
 
     // Detect iOS devices
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIOSDevice);
-    setIsAndroid(/android/.test(userAgent));
+    const platform = detectPwaPlatform(
+      window.navigator.userAgent,
+      window.navigator.platform,
+      window.navigator.maxTouchPoints,
+    );
+    setIsIOS(platform.isIOS);
+    setIsAndroid(platform.isAndroid);
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
