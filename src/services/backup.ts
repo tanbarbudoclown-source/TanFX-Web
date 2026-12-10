@@ -154,6 +154,11 @@ function isShow(value: unknown): value is Show {
       && Array.isArray(bank.pads)
       && bank.pads.every((pad) => Boolean(pad) && typeof pad.id === 'string'
         && (pad.fileId === null || typeof pad.fileId === 'string')))
+    && (show.cues === undefined || (Array.isArray(show.cues)
+      && show.cues.every((cue) => Boolean(cue)
+        && typeof cue.id === 'string'
+        && typeof cue.bankId === 'string'
+        && typeof cue.padId === 'string')))
     && (show.bgm === undefined || show.bgm === null || typeof show.bgm === 'object');
 }
 
