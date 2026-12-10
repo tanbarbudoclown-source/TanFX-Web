@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Disc3, Headphones, ListMusic, Music2, Pause, Play, RotateCcw, SkipBack, Square, Upload, Volume2, X } from 'lucide-react';
+import { Check, Disc3, Headphones, ListMusic, Music2, Pause, Play, RotateCcw, SkipBack, Square, Upload, Volume2, X } from 'lucide-react';
 import { audioEngine } from '../services/audioEngine';
 import { storage } from '../services/storage';
 
@@ -657,6 +657,9 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
               <ListMusic className="h-5 w-5 shrink-0 text-cyan-300" />
               <h2 className="truncate text-sm font-black tracking-widest text-white">COLA DE PISTAS</h2>
               <span className="rounded-md bg-slate-800 px-2 py-1 text-xs font-bold text-slate-300">{queue.length}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-950/30 px-2 py-1 text-[9px] font-bold text-emerald-300">
+                <Check className="h-3 w-3" /> GUARDADA
+              </span>
             </div>
             <button type="button" onClick={() => queueInputRef.current?.click()} disabled={queueLoading}
               className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-3 text-xs font-bold text-cyan-200 hover:bg-cyan-900/50 disabled:opacity-60">
@@ -688,7 +691,7 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
 
         <p className="flex items-center justify-center gap-2 pb-2 text-center text-[10px] text-slate-600">
           <Music2 className="h-3.5 w-3.5" />
-          Las pistas se cargan desde este dispositivo y quedan guardadas para este show en este navegador.
+          La lista, las pistas de los decks y los archivos de audio se guardan automáticamente para este show en este dispositivo y navegador.
         </p>
       </div>
     </main>

@@ -3,21 +3,22 @@ import { Download, Smartphone, Monitor, X, CheckCircle } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const PWAInstallButton: React.FC = () => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const [showWindowsGuide, setShowWindowsGuide] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const [showAndroidGuide, setShowAndroidGuide] = useState(false);
 
   // If already running as an installed standalone PWA, display confirmed badge
   if (isInstalled) {
     return (
       <div
         id="pwa-installed-badge"
-        className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-500/40 text-[11px] font-semibold text-emerald-400 tracking-wider uppercase"
-        title="TAN FX está ejecutándose como aplicación instalada en Windows"
+        className="flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-950/60 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-emerald-300 sm:px-2.5 sm:text-[11px]"
+        title="TAN FX está ejecutándose como aplicación instalada"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
         <CheckCircle className="w-3 h-3 text-emerald-400" />
-        <span>APP INSTALADA</span>
+        <span className="hidden sm:inline">APP INSTALADA</span><span className="sm:hidden">APP</span>
       </div>
     );
   }
@@ -26,10 +27,14 @@ export const PWAInstallButton: React.FC = () => {
     if (isInstallable) {
       const installed = await install();
       if (!installed) {
-        setShowWindowsGuide(true);
+        if (isIOS) setShowIOSGuide(true);
+        else if (isAndroid) setShowAndroidGuide(true);
+        else setShowWindowsGuide(true);
       }
     } else if (isIOS) {
       setShowIOSGuide(true);
+    } else if (isAndroid) {
+      setShowAndroidGuide(true);
     } else {
       setShowWindowsGuide(true);
     }
@@ -41,7 +46,7 @@ export const PWAInstallButton: React.FC = () => {
         id="btn-install-pwa"
         onClick={handleButtonClick}
         className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-500/60 text-xs font-bold text-cyan-200 shadow-sm transition active:scale-95"
-        title="Instalar TAN FX como aplicación de escritorio en Windows (Edge / Chrome)"
+        title="Instalar TAN FX como aplicación en este dispositivo"
       >
         <Download className="w-3.5 h-3.5 text-cyan-300" />
         <span className="font-['Chakra_Petch',sans-serif] tracking-wider">INSTALAR APP</span>
@@ -90,7 +95,7 @@ export const PWAInstallButton: React.FC = () => {
               </div>
 
               <div className="p-2.5 bg-emerald-950/40 rounded-lg border border-emerald-500/30 text-emerald-300 text-[11px]">
-                ✓ Totalmente funcional sin conexión a Internet (Offline Ready).
+                ✓ Conéctate para iniciar sesión y validar el acceso. Luego TAN FX puede abrirse sin internet con una autorización guardada por hasta 30 días.
               </div>
             </div>
 
@@ -100,6 +105,32 @@ export const PWAInstallButton: React.FC = () => {
             >
               Cerrar y Continuar
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ANDROID CHROME INSTALLATION GUIDE */}
+      {showAndroidGuide && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-700 bg-[#111622] p-5 text-slate-100 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <Smartphone className="h-5 w-5 text-cyan-400" />
+                <h3 className="font-bold text-white">Instalar TAN FX en Android</h3>
+              </div>
+              <button onClick={() => setShowAndroidGuide(false)} aria-label="Cerrar instrucciones" className="rounded p-1 text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-2 text-xs leading-relaxed text-slate-300">
+              <p>1. Abre TAN FX en <strong>Chrome</strong> y toca el menú <strong>⋮</strong>.</p>
+              <p>2. Elige <strong>«Instalar aplicación»</strong> o <strong>«Agregar a pantalla principal»</strong>.</p>
+              <p>3. Confirma y abre TAN FX desde el ícono instalado.</p>
+            </div>
+            <p className="rounded-lg border border-emerald-500/30 bg-emerald-950/40 p-2.5 text-[11px] text-emerald-200">
+              Para el primer acceso y para renovar la autorización de 30 días necesitas internet.
+            </p>
+            <button onClick={() => setShowAndroidGuide(false)} className="w-full rounded-lg bg-cyan-600 py-2 text-xs font-bold text-white hover:bg-cyan-500">Entendido</button>
           </div>
         </div>
       )}

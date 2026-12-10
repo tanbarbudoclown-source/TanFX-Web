@@ -55,6 +55,8 @@ class AudioEngine {
   // Subscribers for real-time playhead/progress
   private listeners: Set<StatusListener> = new Set();
   private tickerId: number | null = null;
+  private selectedOutputDeviceId = '';
+  private outputDeviceChangeHandler: (() => void) | null = null;
 
   constructor() {
     // AudioContext will be initialized on first user gesture
@@ -107,7 +109,43 @@ class AudioEngine {
 
     const device = await mediaDevices.selectAudioOutput();
     await context.setSinkId(device.deviceId);
+    this.selectedOutputDeviceId = device.deviceId;
+    this.watchOutputDeviceChanges(mediaDevices);
     return true;
+  }
+
+  private watchOutputDeviceChanges(mediaDevices: MediaDevices): void {
+    if (this.outputDeviceChangeHandler) {
+      mediaDevices.removeEventListener('devicechange', this.outputDeviceChangeHandler);
+    }
+
+    const handler = () => {
+      const selectedId = this.selectedOutputDeviceId;
+      const context = this.ctx as (AudioContext & { setSinkId?: (deviceId: string) => Promise<void> }) | null;
+      if (!selectedId || !context) return;
+
+      void mediaDevices.enumerateDevices().then(async (devices) => {
+        if (!this.selectedOutputDeviceId || devices.some((device) => device.kind === 'audiooutput' && device.deviceId === selectedId)) return;
+        let fallbackSucceeded = false;
+        try {
+          if (context.setSinkId) {
+            await context.setSinkId('');
+            if (context.state === 'suspended') await context.resume();
+            fallbackSucceeded = true;
+          }
+        } catch (error) {
+          console.warn('Could not restore default audio output after device disconnect:', error);
+        }
+
+        this.selectedOutputDeviceId = '';
+        window.dispatchEvent(new CustomEvent('tanfx:audio-output-lost', { detail: { fallbackSucceeded } }));
+      }).catch((error) => {
+        console.warn('Could not check audio outputs after device change:', error);
+      });
+    };
+
+    this.outputDeviceChangeHandler = handler;
+    mediaDevices.addEventListener('devicechange', handler);
   }
 
   // --- Buffer Loading & Decoding ---

@@ -51,7 +51,20 @@ function TanFXConsole() {
   });
   const [isBgmBarOpen, setIsBgmBarOpen] = useState<boolean>(false);
   const [consoleMode, setConsoleMode] = useState<'pads' | 'dj'>('pads');
-  const { isAdmin, onOpenAdminPanel } = useContext(AuthUiContext);
+  const { isAdmin, isOfflineAuthorized, offlineGrantExpiresAt, onOpenAdminPanel } = useContext(AuthUiContext);
+  const [audioOutputNotice, setAudioOutputNotice] = useState('');
+
+  useEffect(() => {
+    const handleOutputLost = (event: Event) => {
+      const detail = (event as CustomEvent<{ fallbackSucceeded?: boolean }>).detail;
+      setAudioOutputNotice(detail?.fallbackSucceeded
+        ? 'Se desconectó la salida de audio. TAN FX cambió al audio predeterminado; vuelve a elegir el parlante desde SALIDA.'
+        : 'Se desconectó la salida de audio. Conecta el parlante y vuelve a elegirlo desde SALIDA.');
+      window.setTimeout(() => setAudioOutputNotice(''), 8000);
+    };
+    window.addEventListener('tanfx:audio-output-lost', handleOutputLost);
+    return () => window.removeEventListener('tanfx:audio-output-lost', handleOutputLost);
+  }, []);
 
   const changeConsoleMode = (mode: 'pads' | 'dj') => {
     if (mode === consoleMode) return;
@@ -944,7 +957,12 @@ function TanFXConsole() {
       )}
 
       {/* 8. PWA OFFLINE CONNECTIVITY INDICATOR */}
-      <OfflineIndicator />
+      {audioOutputNotice && (
+        <div role="status" className="fixed bottom-16 left-3 z-[70] max-w-[min(92vw,34rem)] rounded-xl border border-amber-400/50 bg-[#17120a]/95 px-4 py-3 text-xs font-semibold leading-5 text-amber-100 shadow-2xl">
+          {audioOutputNotice}
+        </div>
+      )}
+      <OfflineIndicator isOfflineAuthorized={isOfflineAuthorized} offlineGrantExpiresAt={offlineGrantExpiresAt} />
     </div>
   );
 }
