@@ -120,6 +120,8 @@ export const SoundPadButton: React.FC<SoundPadButtonProps> = ({
       <button
         id={`pad-${pad.id}`}
         type="button"
+        aria-label={hasAudio ? `Reproducir ${pad.name}` : `Agregar sonido al pad ${pad.index + 1}`}
+        title={hasAudio ? pad.name : undefined}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerCancel}
@@ -228,7 +230,7 @@ export const SoundPadButton: React.FC<SoundPadButtonProps> = ({
           {hasAudio ? (
             <div className="flex flex-col items-center justify-center">
               <span
-                className={`font-black text-base sm:text-base leading-snug tracking-wide line-clamp-2 px-1 ${
+                className={`font-black text-base sm:text-base xl:text-lg 2xl:text-xl leading-snug xl:leading-tight tracking-wide line-clamp-2 xl:line-clamp-3 px-1 ${
                   isPlaying ? 'text-white drop-shadow-md' : 'text-slate-100'
                 }`}
               >

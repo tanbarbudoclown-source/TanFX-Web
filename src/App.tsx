@@ -26,6 +26,7 @@ const KEY_MAP: Record<string, number> = {
 };
 
 const WELCOME_DISMISSED_KEY = 'tan-fx-welcome-dismissed';
+const PAD_TRANSITION_KEY = 'tan-fx-pad-transition-enabled';
 
 function TanFXConsole() {
   const [shows, setShows] = useState<Show[]>([]);
@@ -51,8 +52,24 @@ function TanFXConsole() {
   });
   const [isBgmBarOpen, setIsBgmBarOpen] = useState<boolean>(false);
   const [consoleMode, setConsoleMode] = useState<'pads' | 'dj'>('pads');
+  const [padTransitionEnabled, setPadTransitionEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(PAD_TRANSITION_KEY) !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const { isAdmin, isOfflineAuthorized, offlineGrantExpiresAt, onOpenAdminPanel } = useContext(AuthUiContext);
   const [audioOutputNotice, setAudioOutputNotice] = useState('');
+
+  useEffect(() => {
+    audioEngine.setPadTransitionEnabled(padTransitionEnabled);
+    try {
+      localStorage.setItem(PAD_TRANSITION_KEY, String(padTransitionEnabled));
+    } catch {
+      // The audio setting still works for this session if storage is unavailable.
+    }
+  }, [padTransitionEnabled]);
 
   useEffect(() => {
     const handleOutputLost = (event: Event) => {
@@ -746,6 +763,8 @@ function TanFXConsole() {
         <Header
           consoleMode={consoleMode}
           onConsoleModeChange={changeConsoleMode}
+          padTransitionEnabled={padTransitionEnabled}
+          onTogglePadTransition={() => setPadTransitionEnabled((enabled) => !enabled)}
           currentShowName={currentShow.name}
           masterVolume={masterVolume}
           onMasterVolumeChange={handleMasterVolumeChange}
@@ -784,7 +803,12 @@ function TanFXConsole() {
             >
               <span className="truncate">{currentShow.name}</span>
             </button>
-            <ConsoleModeSwitch consoleMode={consoleMode} onChange={changeConsoleMode} />
+            <ConsoleModeSwitch
+              consoleMode={consoleMode}
+              onChange={changeConsoleMode}
+              padTransitionEnabled={padTransitionEnabled}
+              onTogglePadTransition={() => setPadTransitionEnabled((enabled) => !enabled)}
+            />
             {isAdmin && (
               <button type="button" onClick={onOpenAdminPanel}
                 className="min-h-9 rounded-lg border border-violet-400/50 bg-violet-950/50 px-2.5 text-[10px] font-black text-violet-200">
