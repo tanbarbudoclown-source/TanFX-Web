@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music, Headphones, ShieldCheck } from 'lucide-react';
+import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music, Headphones, ShieldCheck, Waves } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { AuthUiContext } from '../auth/AccessGate';
 
@@ -8,9 +8,11 @@ export type ConsoleMode = 'pads' | 'dj';
 interface ConsoleModeSwitchProps {
   consoleMode: ConsoleMode;
   onChange: (mode: ConsoleMode) => void;
+  padTransitionEnabled: boolean;
+  onTogglePadTransition: () => void;
 }
 
-export const ConsoleModeSwitch: React.FC<ConsoleModeSwitchProps> = ({ consoleMode, onChange }) => (
+export const ConsoleModeSwitch: React.FC<ConsoleModeSwitchProps> = ({ consoleMode, onChange, padTransitionEnabled, onTogglePadTransition }) => (
   <nav aria-label="Seleccionar modo de TAN FX" className="inline-flex shrink-0 items-center rounded-xl border border-slate-700 bg-slate-950/90 p-1">
     <button type="button" aria-pressed={consoleMode === 'pads'} onClick={() => onChange('pads')}
       className={`min-h-10 rounded-lg px-3 sm:px-4 text-[10px] sm:text-xs font-black tracking-wide transition ${consoleMode === 'pads' ? 'border border-cyan-400/80 bg-cyan-950/70 text-cyan-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
@@ -22,12 +24,19 @@ export const ConsoleModeSwitch: React.FC<ConsoleModeSwitchProps> = ({ consoleMod
       title="Mostrar modo DJ">
       <span className="sm:hidden">MODO DJ</span><span className="hidden sm:inline">MODO DJ</span>
     </button>
+    <button type="button" aria-pressed={padTransitionEnabled} onClick={onTogglePadTransition}
+      className={`min-h-10 rounded-lg px-2.5 sm:px-3 text-[10px] sm:text-xs font-black tracking-wide transition ${padTransitionEnabled ? 'border border-emerald-400/70 bg-emerald-950/60 text-emerald-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
+      title={padTransitionEnabled ? 'Cambio suave activado: cada nuevo efecto desvanece los pads anteriores' : 'Cambio suave desactivado: los pads pueden sonar en capas'}>
+      <span className="inline-flex items-center gap-1"><Waves className="h-3.5 w-3.5" /><span className="sm:hidden">FADER</span><span className="hidden sm:inline">CAMBIO SUAVE</span></span>
+    </button>
   </nav>
 );
 
 interface HeaderProps {
   consoleMode: ConsoleMode;
   onConsoleModeChange: (mode: ConsoleMode) => void;
+  padTransitionEnabled: boolean;
+  onTogglePadTransition: () => void;
   currentShowName: string;
   masterVolume: number;
   onMasterVolumeChange: (vol: number) => void;
@@ -49,6 +58,8 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   consoleMode,
   onConsoleModeChange,
+  padTransitionEnabled,
+  onTogglePadTransition,
   currentShowName,
   masterVolume,
   onMasterVolumeChange,
@@ -117,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        <ConsoleModeSwitch consoleMode={consoleMode} onChange={onConsoleModeChange} />
+        <ConsoleModeSwitch consoleMode={consoleMode} onChange={onConsoleModeChange} padTransitionEnabled={padTransitionEnabled} onTogglePadTransition={onTogglePadTransition} />
       </div>
 
             {/* MASTER CONTROLS SECTION */}

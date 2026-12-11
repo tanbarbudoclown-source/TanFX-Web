@@ -22,6 +22,8 @@ interface ActivePadInstance {
   autoDucking: boolean;
   fadeOut: number;
   isStopping: boolean;
+  stopTimer: ReturnType<typeof setTimeout> | null;
+  resolveStop: (() => void) | null;
 }
 
 class AudioEngine {
@@ -36,6 +38,10 @@ class AudioEngine {
   // Active playing pads: padId -> ActivePadInstance
   private activePads: Map<string, ActivePadInstance> = new Map();
   private padPlaybackGeneration = 0;
+  private padTriggerGeneration = 0;
+  private pendingPadTriggers: Map<string, number> = new Map();
+  private padTransitionEnabled = true;
+  private readonly padTransitionFadeSeconds = 0.28;
 
   // BGM playback
   private bgmAudio: HTMLAudioElement | null = null;
@@ -93,6 +99,10 @@ class AudioEngine {
 
   public getMasterVolume(): number {
     return this.masterVolume;
+  }
+
+  public setPadTransitionEnabled(enabled: boolean): void {
+    this.padTransitionEnabled = enabled;
   }
 
   /** Ask the browser to choose one permitted output device for TAN FX audio. */
@@ -203,7 +213,6 @@ class AudioEngine {
   public async triggerPad(pad: SoundPad, bankId: string): Promise<boolean> {
     const ctx = this.initContext();
     if (!pad.fileId) return false;
-    const generation = this.padPlaybackGeneration;
 
     // Check if already playing
     if (this.activePads.has(pad.id)) {
@@ -216,11 +225,38 @@ class AudioEngine {
       }
     }
 
+    const generation = this.padPlaybackGeneration;
+    const triggerGeneration = ++this.padTriggerGeneration;
+    const shouldFadeOtherPads = this.padTransitionEnabled;
+    this.pendingPadTriggers.set(pad.id, triggerGeneration);
+    const isCurrentTrigger = () => generation === this.padPlaybackGeneration
+      && (!shouldFadeOtherPads || triggerGeneration === this.padTriggerGeneration)
+      && this.pendingPadTriggers.get(pad.id) === triggerGeneration;
+    const clearPendingTrigger = () => {
+      if (this.pendingPadTriggers.get(pad.id) === triggerGeneration) {
+        this.pendingPadTriggers.delete(pad.id);
+      }
+    };
+
     const buffer = await this.loadAudioBuffer(pad.fileId);
-    if (generation !== this.padPlaybackGeneration) return false;
+    if (!isCurrentTrigger()) {
+      clearPendingTrigger();
+      return false;
+    }
     if (!buffer) {
+      clearPendingTrigger();
       console.warn(`Could not load audio buffer for pad ${pad.id}`);
       return false;
+    }
+
+    // A pad transition only affects other pads. BGM and the DJ decks use separate playback paths.
+    if (shouldFadeOtherPads) {
+      const outgoingPadIds = Array.from(this.activePads.keys()).filter((padId) => padId !== pad.id);
+      await Promise.all(outgoingPadIds.map((padId) => this.fadePadAndWait(padId, this.padTransitionFadeSeconds)));
+      if (!isCurrentTrigger()) {
+        clearPendingTrigger();
+        return false;
+      }
     }
 
     const source = ctx.createBufferSource();
@@ -254,6 +290,8 @@ class AudioEngine {
       autoDucking: pad.autoDucking,
       fadeOut: pad.fadeOut,
       isStopping: false,
+      stopTimer: null,
+      resolveStop: null,
     };
 
     source.onended = () => {
@@ -265,6 +303,7 @@ class AudioEngine {
 
     source.start(0);
     this.activePads.set(pad.id, instance);
+    clearPendingTrigger();
 
     // Auto Ducking
     if (pad.autoDucking) {
@@ -277,6 +316,8 @@ class AudioEngine {
   }
 
   public stopPad(padId: string, fadeDurationOverride?: number): void {
+    // Cancels this pad if it is still loading/waiting for a transition (such as a released HOLD pad).
+    this.pendingPadTriggers.delete(padId);
     const instance = this.activePads.get(padId);
     if (!instance || !this.ctx) return;
 
@@ -286,35 +327,84 @@ class AudioEngine {
 
     if (fade > 0.05) {
       const now = this.ctx.currentTime;
+      instance.gainNode.gain.cancelScheduledValues(now);
       instance.gainNode.gain.setValueAtTime(instance.gainNode.gain.value, now);
       instance.gainNode.gain.linearRampToValueAtTime(0.0001, now + fade);
-      setTimeout(() => {
+      if (instance.stopTimer !== null) clearTimeout(instance.stopTimer);
+      instance.stopTimer = setTimeout(() => {
         try {
           instance.source.stop();
         } catch {
           // already stopped
         }
         if (this.activePads.get(padId) === instance) this.cleanupPad(padId);
+        instance.stopTimer = null;
+        instance.resolveStop?.();
+        instance.resolveStop = null;
       }, Math.round(fade * 1000) + 20);
     } else {
+      if (instance.stopTimer !== null) clearTimeout(instance.stopTimer);
       try {
         instance.source.stop();
       } catch {
         // already stopped
       }
       this.cleanupPad(padId);
+      instance.stopTimer = null;
+      instance.resolveStop?.();
+      instance.resolveStop = null;
     }
+  }
+
+  private fadePadAndWait(padId: string, fade: number): Promise<void> {
+    const instance = this.activePads.get(padId);
+    if (!instance || !this.ctx) return Promise.resolve();
+    if (instance.isStopping && instance.resolveStop) {
+      return new Promise((resolve) => {
+        const previousResolve = instance.resolveStop;
+        instance.resolveStop = () => {
+          previousResolve();
+          resolve();
+        };
+      });
+    }
+
+    instance.isStopping = true;
+    const now = this.ctx.currentTime;
+    instance.gainNode.gain.cancelScheduledValues(now);
+    instance.gainNode.gain.setValueAtTime(instance.gainNode.gain.value, now);
+    instance.gainNode.gain.linearRampToValueAtTime(0.0001, now + fade);
+
+    return new Promise((resolve) => {
+      instance.resolveStop = resolve;
+      instance.stopTimer = setTimeout(() => {
+        try {
+          instance.source.stop();
+        } catch {
+          // The source may have ended during the fade.
+        }
+        if (this.activePads.get(padId) === instance) this.cleanupPad(padId);
+        instance.stopTimer = null;
+        instance.resolveStop?.();
+        instance.resolveStop = null;
+      }, Math.round(fade * 1000) + 20);
+    });
   }
 
   private cleanupPad(padId: string) {
     const instance = this.activePads.get(padId);
     if (instance) {
+      if (instance.stopTimer !== null) clearTimeout(instance.stopTimer);
       try {
         instance.gainNode.disconnect();
       } catch {
         // already disconnected
       }
       this.activePads.delete(padId);
+      const resolveStop = instance.resolveStop;
+      instance.stopTimer = null;
+      instance.resolveStop = null;
+      resolveStop?.();
     }
 
     if (this.duckingPads.has(padId)) {
@@ -340,6 +430,8 @@ class AudioEngine {
   // --- Master Stop / Fade / Pause ---
   public stopAll(includeBgm: boolean = false): void {
     this.padPlaybackGeneration++;
+    this.padTriggerGeneration++;
+    this.pendingPadTriggers.clear();
     if (!this.ctx) return;
 
     // Immediately stop all pads
@@ -356,6 +448,9 @@ class AudioEngine {
   }
 
   public fadeAll(duration: number = 1.5): void {
+    this.padPlaybackGeneration++;
+    this.padTriggerGeneration++;
+    this.pendingPadTriggers.clear();
     if (!this.ctx) return;
 
     const padIds = Array.from(this.activePads.keys());
