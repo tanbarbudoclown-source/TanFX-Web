@@ -821,6 +821,7 @@ function TanFXConsole() {
             )}
             <button type="button" onClick={() => setIsYouTubeSearchOpen(true)} aria-label="Buscar una canción en YouTube" title="Buscar en YouTube; la reproducción se abre fuera de TAN FX" className="flex min-h-10 items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-950/30 px-2.5 text-xs font-bold text-red-200 transition hover:border-red-400 hover:bg-red-950/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
               <Search className="h-4 w-4" />
+              <span className="sm:hidden">YT</span>
               <span className="hidden sm:inline">YOUTUBE</span>
             </button>
           </div>
