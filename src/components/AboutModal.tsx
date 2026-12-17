@@ -160,7 +160,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
                 Tus archivos quedan en este dispositivo
               </p>
               <p className="text-slate-400 leading-relaxed">
-                Los audios y shows se guardan localmente para usarlos sin conexión. El acceso puede usar Firebase y el buscador de YouTube envía consultas a Google/YouTube; esas funciones requieren internet.{' '}
+                Los audios y shows se guardan localmente para usarlos sin conexión. El acceso a tu cuenta usa Firebase y requiere internet para iniciar sesión o validar permisos.{' '}
                 <a href={`${import.meta.env.BASE_URL}privacy-policy.html`} target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline-offset-2 hover:underline">Lee el aviso de privacidad.</a>
               </p>
             </div>

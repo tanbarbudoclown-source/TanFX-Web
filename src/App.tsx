@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, useContext } from 'react';
-import { Search } from 'lucide-react';
 import { Show, ShowCue, Bank, SoundPad, PadPlaybackStatus, BgmPlaybackStatus } from './types';
 import { storage, createEmptyBank, createDefaultShow, withBgmDefaults } from './services/storage';
 import { audioEngine } from './services/audioEngine';
@@ -17,7 +16,6 @@ import { NameAudioModal } from './components/NameAudioModal';
 import { PadContextMenu } from './components/PadContextMenu';
 import { CueSequenceBar } from './components/CueSequenceBar';
 import { DjMode } from './components/DjMode';
-import { YouTubeSearchModal } from './components/YouTubeSearchModal';
 
 // 24 Keys mapped across rows 1..4
 const KEY_MAP: Record<string, number> = {
@@ -53,7 +51,6 @@ function TanFXConsole() {
     }
   });
   const [isBgmBarOpen, setIsBgmBarOpen] = useState<boolean>(false);
-  const [isYouTubeSearchOpen, setIsYouTubeSearchOpen] = useState(false);
   const [consoleMode, setConsoleMode] = useState<'pads' | 'dj'>('pads');
   const [padTransitionEnabled, setPadTransitionEnabled] = useState(() => {
     try {
@@ -787,7 +784,6 @@ function TanFXConsole() {
           onOpenShows={() => setIsShowsModalOpen(true)}
           onOpenAbout={() => setIsAboutModalOpen(true)}
           onToggleBgmBar={() => setIsBgmBarOpen((prev) => !prev)}
-          onOpenYouTubeSearch={() => setIsYouTubeSearchOpen(true)}
           onSelectOutputDevice={handleSelectOutputDevice}
           isBgmPlaying={bgmStatus.isPlaying}
           activeSoundsCount={activeStatuses.size}
@@ -819,11 +815,6 @@ function TanFXConsole() {
                 ADMIN
               </button>
             )}
-            <button type="button" onClick={() => setIsYouTubeSearchOpen(true)} aria-label="Buscar una canción en YouTube" title="Buscar en YouTube; la reproducción se abre fuera de TAN FX" className="flex min-h-10 items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-950/30 px-2.5 text-xs font-bold text-red-200 transition hover:border-red-400 hover:bg-red-950/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
-              <Search className="h-4 w-4" />
-              <span className="sm:hidden">YT</span>
-              <span className="hidden sm:inline">YOUTUBE</span>
-            </button>
           </div>
         </header>
       )}
@@ -995,7 +986,6 @@ function TanFXConsole() {
           {audioOutputNotice}
         </div>
       )}
-      {isYouTubeSearchOpen && <YouTubeSearchModal onClose={() => setIsYouTubeSearchOpen(false)} />}
       <OfflineIndicator isOfflineAuthorized={isOfflineAuthorized} offlineGrantExpiresAt={offlineGrantExpiresAt} />
     </div>
   );

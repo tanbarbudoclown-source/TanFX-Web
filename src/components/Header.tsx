@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music, Headphones, ShieldCheck, Waves, Search } from 'lucide-react';
+import { Volume2, VolumeX, Square, Pause, Flame, Lock, Unlock, FolderOpen, Info, Music, Headphones, ShieldCheck, Waves } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { AuthUiContext } from '../auth/AccessGate';
 
@@ -50,7 +50,6 @@ interface HeaderProps {
   onOpenShows: () => void;
   onOpenAbout: () => void;
   onToggleBgmBar: () => void;
-  onOpenYouTubeSearch: () => void;
   onSelectOutputDevice: () => void;
   isBgmPlaying: boolean;
   activeSoundsCount: number;
@@ -74,7 +73,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenShows,
   onOpenAbout,
   onToggleBgmBar,
-  onOpenYouTubeSearch,
   onSelectOutputDevice,
   isBgmPlaying,
   activeSoundsCount,
@@ -206,17 +204,6 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="hidden sm:inline">MÚSICA</span>
         </button>
 
-        <button
-          id="btn-youtube-search"
-          onClick={onOpenYouTubeSearch}
-          className="flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-950/30 px-2.5 py-1.5 text-xs font-bold text-red-200 transition hover:border-red-400 hover:bg-red-950/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
-          title="Buscar una canción en YouTube; la reproducción se abrirá fuera de TAN FX"
-          aria-label="Buscar una canción en YouTube"
-        >
-          <Search className="h-3.5 w-3.5" />
-          <span className="sm:hidden">YT</span>
-          <span className="hidden sm:inline">YOUTUBE</span>
-        </button>
 
         {/* PAUSE ALL */}
         <button
