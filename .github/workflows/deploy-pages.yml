@@ -32,6 +32,8 @@ jobs:
         run: npm install
 
       - name: Build TAN FX
+        env:
+          VITE_YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
         run: npm run build
 
       - name: Setup GitHub Pages

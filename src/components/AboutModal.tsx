@@ -157,10 +157,11 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
             <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div className="text-xs text-slate-300 space-y-1">
               <p className="font-bold text-white uppercase tracking-wider">
-                100% Local y Seguro (Sin Servidores Ni Nube)
+                Tus archivos quedan en este dispositivo
               </p>
               <p className="text-slate-400 leading-relaxed">
-                Tus archivos de audio se procesan y almacenan localmente en la base de datos de tu propio navegador (IndexedDB) y mediante el API de archivos. Nada se sube a internet. Funciona totalmente fuera de línea (offline).
+                Los audios y shows se guardan localmente para usarlos sin conexión. El acceso puede usar Firebase y el buscador de YouTube envía consultas a Google/YouTube; esas funciones requieren internet.{' '}
+                <a href={`${import.meta.env.BASE_URL}privacy-policy.html`} target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline-offset-2 hover:underline">Lee el aviso de privacidad.</a>
               </p>
             </div>
           </div>

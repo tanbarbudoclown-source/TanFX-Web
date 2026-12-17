@@ -214,6 +214,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="Buscar una canción en YouTube"
         >
           <Search className="h-3.5 w-3.5" />
+          <span className="sm:hidden">YT</span>
           <span className="hidden sm:inline">YOUTUBE</span>
         </button>
 
