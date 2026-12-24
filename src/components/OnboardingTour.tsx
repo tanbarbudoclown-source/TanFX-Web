@@ -28,6 +28,11 @@ const STEPS: Record<TourMode, TourStep[]> = {
       description: 'Usa Pads para disparar efectos y sonidos. En la barra de bancos puedes separar tus sonidos por partes del espectáculo.',
     },
     {
+      selector: '#bank-bar',
+      title: 'Organiza por bancos',
+      description: 'Cada banco sirve para separar sonidos por partes del show. Puedes cambiar de banco y crear, renombrar o duplicar bancos desde esta barra.',
+    },
+    {
       selector: '#sound-pads-matrix',
       title: 'Tus pads de sonido',
       description: 'Toca un pad cargado para reproducirlo. En los espacios vacíos puedes agregar audio; usa editar para cambiar el nombre o configurar el pad.',
@@ -158,7 +163,7 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({ initialMode, onM
           <div aria-hidden="true" className="fixed bottom-0 left-0 z-[80] bg-black/65" style={{ top: spotlight.top, width: spotlight.left, height: Math.max(0, spotlight.bottom - spotlight.top) }} />
           <div aria-hidden="true" className="fixed right-0 top-0 z-[80] bg-black/65" style={{ top: spotlight.top, width: Math.max(0, viewportWidth - spotlight.right), height: Math.max(0, spotlight.bottom - spotlight.top) }} />
           <div aria-hidden="true" className="fixed inset-x-0 bottom-0 z-[80] bg-black/65" style={{ height: Math.max(0, viewportHeight - spotlight.bottom) }} />
-          <div aria-hidden="true" className="fixed z-[81] rounded-xl border-2 border-cyan-300 shadow-[0_0_0_4px_rgba(34,211,238,0.2)]" style={{ top: spotlight.top, left: spotlight.left, width: Math.max(0, spotlight.right - spotlight.left), height: Math.max(0, spotlight.bottom - spotlight.top), pointerEvents: 'none' }} />
+          <div aria-hidden="true" className="fixed z-[81] rounded-xl border-2 border-cyan-300 shadow-[0_0_0_4px_rgba(34,211,238,0.2)]" style={{ top: spotlight.top, left: spotlight.left, width: Math.max(0, spotlight.right - spotlight.left), height: Math.max(0, spotlight.bottom - spotlight.top), pointerEvents: 'auto' }} />
         </>
       ) : (
         <div aria-hidden="true" className="fixed inset-0 z-[80] bg-black/65" />
