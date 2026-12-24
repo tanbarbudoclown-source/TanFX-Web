@@ -67,7 +67,7 @@ export const CueSequenceBar: React.FC<CueSequenceBarProps> = ({
 
   return (
     <>
-      <section aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-2 py-2 sm:px-4 sm:py-3 xl:max-h-none xl:flex xl:min-h-0 xl:w-[420px] xl:flex-col xl:overflow-hidden xl:border-y-0 xl:border-l xl:px-4 xl:py-4 2xl:w-[480px]">
+      <section id="cue-sequence-bar" aria-label="Lista del show" className="max-h-[40vh] shrink-0 overflow-y-auto border-y border-cyan-900/60 bg-[#101827] px-2 py-2 sm:px-4 sm:py-3 xl:max-h-none xl:flex xl:min-h-0 xl:w-[420px] xl:flex-col xl:overflow-hidden xl:border-y-0 xl:border-l xl:px-4 xl:py-4 2xl:w-[480px]">
         <div className="flex flex-col gap-2 xl:min-h-0 xl:flex-1 xl:gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <ListMusic className="h-5 w-5 shrink-0 text-cyan-300" />

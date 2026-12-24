@@ -11,9 +11,10 @@ const socialLinks = [
 
 interface AboutModalProps {
   onClose: () => void;
+  onOpenTutorial: () => void;
 }
 
-export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
+export const AboutModal: React.FC<AboutModalProps> = ({ onClose, onOpenTutorial }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none">
       <div
@@ -175,7 +176,14 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
         </div>
 
         {/* FOOTER */}
-        <div className="flex items-center justify-end px-5 py-3 border-t border-slate-800 bg-[#111622] sticky bottom-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-t border-slate-800 bg-[#111622] sticky bottom-0">
+          <button
+            type="button"
+            onClick={onOpenTutorial}
+            className="rounded-lg border border-violet-500/50 bg-violet-950/30 px-4 py-2 text-xs font-bold text-violet-200 transition hover:border-violet-400 hover:bg-violet-950/60"
+          >
+            Ver tutorial interactivo
+          </button>
           <button
             type="button"
             onClick={onClose}

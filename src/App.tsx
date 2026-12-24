@@ -11,6 +11,7 @@ import { PadSettingsModal } from './components/PadSettingsModal';
 import { BackgroundMusicBar } from './components/BackgroundMusicBar';
 import { ShowsModal } from './components/ShowsModal';
 import { AboutModal } from './components/AboutModal';
+import { OnboardingTour } from './components/OnboardingTour';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { NameAudioModal } from './components/NameAudioModal';
 import { PadContextMenu } from './components/PadContextMenu';
@@ -27,6 +28,7 @@ const KEY_MAP: Record<string, number> = {
 
 const WELCOME_DISMISSED_KEY = 'tan-fx-welcome-dismissed';
 const PAD_TRANSITION_KEY = 'tan-fx-pad-transition-enabled';
+const TUTORIAL_COMPLETED_KEY = 'tan-fx-tutorial-completed';
 
 function TanFXConsole() {
   const [shows, setShows] = useState<Show[]>([]);
@@ -51,7 +53,17 @@ function TanFXConsole() {
     }
   });
   const [isBgmBarOpen, setIsBgmBarOpen] = useState<boolean>(false);
+  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
   const [consoleMode, setConsoleMode] = useState<'pads' | 'dj'>('pads');
+  useEffect(() => {
+    if (isAboutModalOpen) return;
+    try {
+      if (localStorage.getItem(TUTORIAL_COMPLETED_KEY) !== 'true') setIsTutorialOpen(true);
+    } catch {
+      setIsTutorialOpen(true);
+    }
+  }, [isAboutModalOpen]);
+
   const [padTransitionEnabled, setPadTransitionEnabled] = useState(() => {
     try {
       return localStorage.getItem(PAD_TRANSITION_KEY) !== 'false';
@@ -686,6 +698,11 @@ function TanFXConsole() {
     }
   };
 
+  const openTutorial = () => {
+    setIsAboutModalOpen(false);
+    setIsTutorialOpen(true);
+  };
+
   const closeAbout = () => {
     setIsAboutModalOpen(false);
     try {
@@ -977,7 +994,22 @@ function TanFXConsole() {
 
       {/* 7. ABOUT MODAL */}
       {isAboutModalOpen && (
-        <AboutModal onClose={closeAbout} />
+        <AboutModal onClose={closeAbout} onOpenTutorial={openTutorial} />
+      )}
+
+      {isTutorialOpen && (
+        <OnboardingTour
+          initialMode={consoleMode}
+          onModeChange={setConsoleMode}
+          onClose={() => {
+            setIsTutorialOpen(false);
+            try {
+              localStorage.setItem(TUTORIAL_COMPLETED_KEY, 'true');
+            } catch {
+              // The tutorial stays closed for this session when storage is unavailable.
+            }
+          }}
+        />
       )}
 
       {/* 8. PWA OFFLINE CONNECTIVITY INDICATOR */}
