@@ -571,14 +571,14 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
         />
 
         <div data-testid="dj-layout" className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(260px,300px)_minmax(0,1fr)] xl:items-start">
-          <div data-testid="dj-deck-a" className="order-1 min-w-0 xl:col-start-1 xl:row-start-1">
+          <div id="dj-deck-a" data-testid="dj-deck-a" className="order-1 min-w-0 xl:col-start-1 xl:row-start-1">
             <DeckPanel deckId="A" storageKey={'tan-fx-dj:' + showId + ':A'} masterVolume={masterVolume} crossfadeGain={gainA} deckVolume={deckVolumeA} loadRequest={loadRequests.A} pauseRequest={pauseRequests.A} onQueueLoadResult={handleQueueLoadResult} onStatusChange={handleStatusChange} />
           </div>
-          <div data-testid="dj-deck-b" className="order-2 min-w-0 xl:col-start-3 xl:row-start-1">
+          <div id="dj-deck-b" data-testid="dj-deck-b" className="order-2 min-w-0 xl:col-start-3 xl:row-start-1">
             <DeckPanel deckId="B" storageKey={'tan-fx-dj:' + showId + ':B'} masterVolume={masterVolume} crossfadeGain={gainB} deckVolume={deckVolumeB} loadRequest={loadRequests.B} pauseRequest={pauseRequests.B} onQueueLoadResult={handleQueueLoadResult} onStatusChange={handleStatusChange} />
           </div>
 
-          <section data-testid="dj-mixer" className="order-3 min-w-0 rounded-2xl border border-slate-700 bg-gradient-to-b from-[#111722] to-[#0b1018] p-3 shadow-xl sm:p-4 xl:col-start-2 xl:row-start-1 xl:self-center">
+          <section id="dj-mixer" data-testid="dj-mixer" className="order-3 min-w-0 rounded-2xl border border-slate-700 bg-gradient-to-b from-[#111722] to-[#0b1018] p-3 shadow-xl sm:p-4 xl:col-start-2 xl:row-start-1 xl:self-center">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-950/40 text-cyan-200"><Headphones className="h-4 w-4" /></span>
@@ -652,7 +652,7 @@ export const DjMode: React.FC<DjModeProps> = ({ showId, masterVolume, onMasterVo
           </section>
         </div>
 
-        <section className="rounded-2xl border border-slate-700 bg-[#111722] p-3 shadow-lg sm:p-4" aria-label="Cola de pistas">
+        <section id="dj-queue" className="rounded-2xl border border-slate-700 bg-[#111722] p-3 shadow-lg sm:p-4" aria-label="Cola de pistas">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <ListMusic className="h-5 w-5 shrink-0 text-cyan-300" />
