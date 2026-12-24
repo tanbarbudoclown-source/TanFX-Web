@@ -14,12 +14,12 @@ interface ConsoleModeSwitchProps {
 
 export const ConsoleModeSwitch: React.FC<ConsoleModeSwitchProps> = ({ consoleMode, onChange, padTransitionEnabled, onTogglePadTransition }) => (
   <nav aria-label="Seleccionar modo de TAN FX" className="inline-flex shrink-0 items-center rounded-xl border border-slate-700 bg-slate-950/90 p-1">
-    <button type="button" aria-pressed={consoleMode === 'pads'} onClick={() => onChange('pads')}
+    <button id="btn-mode-pads" type="button" aria-pressed={consoleMode === 'pads'} onClick={() => onChange('pads')}
       className={`min-h-10 rounded-lg px-3 sm:px-4 text-[10px] sm:text-xs font-black tracking-wide transition ${consoleMode === 'pads' ? 'border border-cyan-400/80 bg-cyan-950/70 text-cyan-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
       title="Mostrar pads de efectos">
       <span className="sm:hidden">PADS</span><span className="hidden sm:inline">PADS DE EFECTOS</span>
     </button>
-    <button type="button" aria-pressed={consoleMode === 'dj'} onClick={() => onChange('dj')}
+    <button id="btn-mode-dj" type="button" aria-pressed={consoleMode === 'dj'} onClick={() => onChange('dj')}
       className={`min-h-10 rounded-lg px-3 sm:px-4 text-[10px] sm:text-xs font-black tracking-wide transition ${consoleMode === 'dj' ? 'border border-violet-400/80 bg-violet-950/70 text-violet-200' : 'border border-transparent text-slate-400 hover:text-white'}`}
       title="Mostrar modo DJ">
       <span className="sm:hidden">MODO DJ</span><span className="hidden sm:inline">MODO DJ</span>
