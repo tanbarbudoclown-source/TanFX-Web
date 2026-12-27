@@ -701,6 +701,11 @@ function TanFXConsole() {
   const openTutorial = () => {
     setIsAboutModalOpen(false);
     setIsTutorialOpen(true);
+    try {
+      localStorage.setItem(WELCOME_DISMISSED_KEY, 'true');
+    } catch {
+      // The tutorial can still open when localStorage is unavailable.
+    }
   };
 
   const closeAbout = () => {
@@ -715,6 +720,8 @@ function TanFXConsole() {
   // Keyboard Shortcuts for live performance
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTutorialOpen) return;
+
       // Don't trigger if user is in an input field
       const activeEl = document.activeElement;
       if (
@@ -757,7 +764,7 @@ function TanFXConsole() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [currentBank]);
+  }, [currentBank, isTutorialOpen]);
 
   if (!currentShow || !currentBank) {
     return (
@@ -1000,7 +1007,7 @@ function TanFXConsole() {
       {isTutorialOpen && (
         <OnboardingTour
           initialMode={consoleMode}
-          onModeChange={setConsoleMode}
+          onModeChange={changeConsoleMode}
           onClose={() => {
             setIsTutorialOpen(false);
             try {
