@@ -21,3 +21,7 @@ jobs:
         run: bun run lint
       - name: Build app
         run: bun run build
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: bun run test

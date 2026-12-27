@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 async function openDjMode(page) {
   await page.goto('./');
   const start = page.getByRole('button', { name: 'Ir a la consola' });
-  if (await start.isVisible()) await start.click();
+  await start.click();
+  await page.getByRole('button', { name: 'Saltar tutorial' }).click();
   await page.getByRole('button', { name: 'MODO DJ' }).click();
   await expect(page.getByRole('heading', { name: 'MEZCLA DE DOS DECKS' })).toBeVisible();
 }

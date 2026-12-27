@@ -9,7 +9,7 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
   },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4317 --strictPort',
+    command: 'npm run dev -- --config tests/vite.e2e.config.ts --host 127.0.0.1 --port 4317 --strictPort',
     url: baseURL,
   },
 });
